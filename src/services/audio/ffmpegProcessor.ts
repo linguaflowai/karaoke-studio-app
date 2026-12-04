@@ -1,16 +1,22 @@
 import * as FileSystem from 'expo-file-system';
-import { FFmpegKit, ReturnCode } from 'ffmpeg-kit-react-native';
 import { LrcLine, MediaKind } from '../../types/karaoke';
 import { serializeToSrt } from '../ai/lrcParser';
 
-/**
- * Entfernt file:// Präfixe für native FFmpeg-Pfade unter Android.
- */
 const toNativePath = (uri: string): string => {
   return uri.startsWith('file://') ? uri.replace('file://', '') : uri;
 };
 
 const runFfmpegCommand = async (command: string): Promise<void> => {
+  // Lazy-Load verhindert Abstürze beim App-Start
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const ffmpegModule = require('ffmpeg-kit-react-native');
+  const FFmpegKit = ffmpegModule.FFmpegKit;
+  const ReturnCode = ffmpegModule.ReturnCode;
+
+  if (!FFmpegKit || !ReturnCode) {
+    throw new Error('Native FFmpeg engine is not available on this device.');
+  }
+
   const session = await FFmpegKit.execute(command);
   const returnCode = await session.getReturnCode();
   if (!ReturnCode.isSuccess(returnCode)) {
@@ -19,11 +25,6 @@ const runFfmpegCommand = async (command: string): Promise<void> => {
   }
 };
 
-/**
- * Modus A (100 % Lokal): Erzeugt eine Instrumental-Spur per Center-Channel /
- * Phasenauslöschung (pan=stereo|c0=c0-c1|c1=c1-c0) sowie eine saubere
- * Referenz-Audiospur für die Stimmhilfe.
- */
 export const separateVocalsLocally = async (
   originalUri: string,
   projectDir: string
@@ -35,12 +36,10 @@ export const separateVocalsLocally = async (
   const instPath = toNativePath(instrumentalUri);
   const refPath = toNativePath(referenceAudioUri);
 
-  // 1. Referenz-Audiospur extrahieren (für synchronisierte Stimmhilfe)
   await runFfmpegCommand(
     `-y -i "${inputPath}" -vn -c:a aac -b:a 192k "${refPath}"`
   );
 
-  // 2. Center-Channel-Cancellation (entfernt mittig gemischten Lead-Gesang, behält Bass-Lowpass bei)
   const filterComplex =
     'asplit[low][high];' +
     '[low]lowpass=f=130[bass];' +
@@ -54,10 +53,6 @@ export const separateVocalsLocally = async (
   return { instrumentalUri, referenceAudioUri };
 };
 
-/**
- * Extrahiert eine kompakte Mono-MP3 (32 kbps, 16 kHz) für den schnellen,
- * datensparenden Upload an die Gemini API.
- */
 export const extractCompressedAudioForAi = async (
   originalUri: string,
   projectDir: string
@@ -84,10 +79,6 @@ export interface ExportKaraokeVideoOptions {
   durationMs: number;
 }
 
-/**
- * Rendert das fertige Karaoke-Video (MP4) mit abgemischtem Instrumental + Stimmhilfe
- * sowie eingebrannten synchronisierten Karaoke-Untertiteln.
- */
 export const exportKaraokeMp4 = async (
   options: ExportKaraokeVideoOptions
 ): Promise<string> => {
@@ -109,7 +100,6 @@ export const exportKaraokeMp4 = async (
   const vocPath = toNativePath(vocalsUri);
   const origPath = toNativePath(originalUri);
 
-  // SRT-Untertiteldatei schreiben, falls Lyrics vorhanden sind
   let subtitleFilter = '';
   if (lyrics.length > 0) {
     const srtUri = `${projectDir}burn_subtitles.srt`;
@@ -125,7 +115,6 @@ export const exportKaraokeMp4 = async (
   const vocVol = Math.max(0, Math.min(1.5, vocalAssistVolume)).toFixed(2);
 
   if (mediaKind === 'video') {
-    // Original-Video + gemischtes Karaoke-Audio + Untertitel
     const cmd =
       `-y -i "${origPath}" -i "${instPath}" -i "${vocPath}" ` +
       `-filter_complex "[0:v]scale=1280:-2${subtitleFilter}[vout];` +
@@ -134,7 +123,6 @@ export const exportKaraokeMp4 = async (
       `-map "[vout]" -map "[aout]" -c:v libx264 -preset veryfast -crf 23 -c:a aac -b:a 192k -shortest "${outputPath}"`;
     await runFfmpegCommand(cmd);
   } else {
-    // Reines Audio: Dunkler Studio-Hintergrund (1280x720) + Untertitel + gemischtes Karaoke-Audio
     const durationSec = Math.max(5, Math.ceil(durationMs / 1000));
     const cmd =
       `-y -f lavfi -i "color=c=#0B0D14:s=1280x720:d=${durationSec}:r=24" ` +
