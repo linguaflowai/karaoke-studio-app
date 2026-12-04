@@ -1,7 +1,6 @@
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 
 const REPLICATE_API_BASE = 'https://replicate.com';
-// Offizielles cjwbw/demucs Modell-Version-Hash auf Replicate
 const DEMUCS_MODEL_VERSION =
   '25a173108cff36ef9f80f854c162d01df9e6528be175794b81158fa03836d953';
 
@@ -38,7 +37,6 @@ export const separateVocalsWithReplicate = async (
   });
   const dataUri = `data:audio/mp3;base64,${base64Audio}`;
 
-  // 1. Prediction starten
   const createRes = await fetch(`${REPLICATE_API_BASE}/predictions`, {
     method: 'POST',
     headers: {
@@ -66,7 +64,6 @@ export const separateVocalsWithReplicate = async (
     throw new Error('Replicate response missing polling URL');
   }
 
-  // 2. Status abfragen bis 'succeeded' (max. 4 Minuten)
   const maxAttempts = 80;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     if (prediction.status === 'succeeded') break;
