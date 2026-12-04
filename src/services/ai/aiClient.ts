@@ -4,13 +4,14 @@ const GEMINI_API_BASE = 'https://googleapis.com';
 const LAST_WORKING_MODEL_KEY = '@karaoke_studio_last_working_gemini_model';
 
 /**
- * Priorisierte Modell-Fallback-Kette (Gemini 3.5 & 3.1 Generation)
+ * Priorisierte Modell-Fallback-Kette (Gemini 3.1 / 3.5 Flash-Lite & Flash)
  */
 const DEFAULT_MODEL_CHAIN: string[] = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite-preview',
+  'gemini-3.1-flash-lite',
   'gemini-3.5-flash',
   'gemini-3.1-flash',
-  'gemini-3.5-pro',
-  'gemini-3.1-pro',
 ];
 
 export interface GeminiPart {
@@ -35,7 +36,7 @@ interface ModelListItem {
 
 /**
  * Selbstheilung: Ermittelt live über die Gemini Models-API verfügbare
- * Gemini 3.x+ Modelle, falls statische Modellnamen veraltet sind.
+ * Gemini 3.x+ Flash-Lite / Flash Modelle.
  */
 const discoverLiveFallbackModels = async (apiKey: string): Promise<string[]> => {
   try {
@@ -54,20 +55,32 @@ const discoverLiveFallbackModels = async (apiKey: string): Promise<string[]> => 
       .filter(
         (id) =>
           (id.startsWith('gemini-3.5') || id.startsWith('gemini-3.1') || id.startsWith('gemini-3')) &&
+          id.includes('flash') &&
           !id.includes('embedding') &&
           !id.includes('imagen') &&
           !id.includes('veo')
       )
-      .sort((a, b) => b.localeCompare(a));
+      .sort((a, b) => {
+        const aLite = a.includes('lite') ? 1 : 0;
+        const bLite = b.includes('lite') ? 1 : 0;
+        if (aLite !== bLite) return bLite - aLite;
+        return b.localeCompare(a);
+      });
   } catch {
     return [];
   }
 };
+
 const buildCandidateQueue = async (): Promise<string[]> => {
   const cached = await AsyncStorage.getItem(LAST_WORKING_MODEL_KEY);
   const queue: string[] = [];
 
-  if (cached && !cached.includes('2.5') && !cached.includes('2.0')) {
+  if (
+    cached &&
+    !cached.includes('2.5') &&
+    !cached.includes('2.0') &&
+    !cached.includes('pro')
+  ) {
     queue.push(cached);
   }
   for (const model of DEFAULT_MODEL_CHAIN) {
@@ -119,7 +132,7 @@ const callSingleModel = async (
 };
 
 /**
- * Führt einen Gemini-Request mit automatischem Modell-Fallback & Live-Selbstheilung aus.
+ * Führt einen Gemini-Request mit automatischem Flash-Lite-Fallback & Live-Selbstheilung aus.
  */
 export const generateContentWithFallback = async (
   options: GeminiRequestOptions
@@ -142,7 +155,6 @@ export const generateContentWithFallback = async (
       return { text: result.text, usedModel: modelId };
     }
 
-    // Bei ungültigem API-Key (401/403) sofort abbrechen statt weiter zu probieren
     if (result.status === 401 || result.status === 403) {
       throw new Error(`Gemini Auth Error (${result.status}): ${result.errorMsg}`);
     }
@@ -150,7 +162,6 @@ export const generateContentWithFallback = async (
     lastError = `[${modelId}] HTTP ${result.status}: ${result.errorMsg}`;
   }
 
-  // Selbstheilungs-Stufe: Live-Modelle über die API ermitteln
   const discoveredModels = await discoverLiveFallbackModels(cleanKey);
   for (const liveModel of discoveredModels) {
     if (tried.has(liveModel)) continue;
@@ -164,11 +175,11 @@ export const generateContentWithFallback = async (
     lastError = `[${liveModel}] HTTP ${result.status}: ${result.errorMsg}`;
   }
 
-  throw new Error(`All Gemini 3.x fallback models failed. Last error: ${lastError}`);
+  throw new Error(`All Gemini 3.x Flash-Lite fallback models failed. Last error: ${lastError}`);
 };
 
 /**
- * Testet den API-Key inklusive Selbstheilungs-Check für aktuelle Gemini 3.x Modelle.
+ * Testet den API-Key inklusive Selbstheilungs-Check für aktuelle Gemini 3.x Flash-Lite Modelle.
  */
 export const verifyGeminiConnection = async (apiKey: string): Promise<boolean> => {
   const cleanKey = apiKey.trim();
