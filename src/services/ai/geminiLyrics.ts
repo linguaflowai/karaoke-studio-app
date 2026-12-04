@@ -1,4 +1,4 @@
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import { LrcLine } from '../../types/karaoke';
 import { generateContentWithFallback, verifyGeminiConnection } from './aiClient';
 import { parseLrcString } from './lrcParser';
