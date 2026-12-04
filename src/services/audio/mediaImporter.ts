@@ -1,6 +1,6 @@
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
-import { Audio } from 'expo-av';
+import { createAudioPlayer } from 'expo-audio';
 import { MediaKind } from '../../types/karaoke';
 import { getProjectDirectory } from '../../storage/projectRepository';
 
@@ -29,16 +29,14 @@ const stripExtension = (fileName: string): string => {
 
 const probeMediaDurationMs = async (uri: string): Promise<number> => {
   try {
-    const { sound, status } = await Audio.Sound.createAsync(
-      { uri },
-      { shouldPlay: false }
-    );
-    const duration =
-      status.isLoaded && typeof status.durationMillis === 'number'
-        ? status.durationMillis
-        : 180_000;
-    await sound.unloadAsync();
-    return duration;
+    const player = createAudioPlayer({ uri });
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    const durationSec = player.duration;
+    player.remove();
+    if (typeof durationSec === 'number' && durationSec > 0) {
+      return Math.round(durationSec * 1000);
+    }
+    return 180_000;
   } catch {
     return 180_000;
   }
