@@ -1,4 +1,4 @@
- {
+{
   "expo": {
     "name": "Karaoke Studio",
     "slug": "karaoke-studio-app",
@@ -27,12 +27,7 @@
           "iCloudContainerEnvironment": "Production"
         }
       ],
-      [
-        "ffmpeg-kit-react-native",
-        {
-          "package": "full-gpl"
-        }
-      ]
+      "./plugins/withFfmpegFullGpl"
     ]
   }
- }
+}
