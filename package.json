@@ -20,7 +20,6 @@
     "expo-localization": "*",
     "expo-secure-store": "*",
     "expo-sharing": "*",
-    "ffmpeg-kit-react-native": "^6.0.2",
     "react": "*",
     "react-native": "*",
     "react-native-safe-area-context": "*",
