@@ -26,8 +26,10 @@ jobs:
       - name: Accept Android SDK Licenses
         run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
-      - name: Install Dependencies
-        run: npm install --legacy-peer-deps
+      - name: Install Dependencies & Align Expo SDK 57 Versions
+        run: |
+          npm install --legacy-peer-deps
+          npx expo install --fix -- --legacy-peer-deps
 
       - name: Run TypeScript Check
         run: npm run typecheck
@@ -41,10 +43,22 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
 
+      - name: Sign Release APK with Android Debug Keystore
+        run: |
+          KEYSTORE_PATH="$HOME/.android/debug.keystore"
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$KEYSTORE_PATH" ]; then
+            keytool -genkey -v -keystore "$KEYSTORE_PATH" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          APKSIGNER=$(find "${ANDROID_HOME}/build-tools" -name "apksigner" | sort -V | tail -n 1)
+          UNSIGNED_APK=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          "$APKSIGNER" sign --ks "$KEYSTORE_PATH" --ks-pass pass:android --key-pass pass:android --out android/app/build/outputs/apk/release/karaoke-studio-signed.apk "$UNSIGNED_APK"
+          rm -f "$UNSIGNED_APK"
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: karaoke-studio-android-apk
-          path: android/app/build/outputs/apk/release/*.apk
+          path: android/app/build/outputs/apk/release/karaoke-studio-signed.apk
           retention-days: 14
           
