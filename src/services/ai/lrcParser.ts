@@ -32,7 +32,14 @@ export const parseLrcTimestampToMs = (timestampTag: string): number | null => {
 };
 
 export const parseLrcString = (rawLrc: string): LrcLine[] => {
-  const lines = rawLrc.split(/\r?\n/);
+  // Wandelt literale "\n" (escaped von Gemini) in echte Zeilenumbrüche um
+  // und trennt auch direkt aneinanderhängende [mm:ss.xx]-Tags sauber auf
+  const normalized = rawLrc
+    .replace(/\\r\\n/g, '\n')
+    .replace(/\\n/g, '\n')
+    .replace(/([^\n])(\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\])/g, '$1\n$2');
+
+  const lines = normalized.split(/\r?\n/);
   const parsed: LrcLine[] = [];
 
   lines.forEach((rawLine, idx) => {
