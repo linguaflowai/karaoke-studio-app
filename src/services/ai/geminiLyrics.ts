@@ -1,6 +1,6 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import { LrcLine } from '../../types/karaoke';
-import { generateContentWithFallback, verifyGeminiConnection } from './aiClient';
+import { generateAudioJsonWithGemini, verifyGeminiConnection } from './aiClient';
 import { parseLrcString } from './lrcParser';
 
 export interface GeminiLyricsResult {
@@ -9,6 +9,33 @@ export interface GeminiLyricsResult {
   rawLrc: string;
   usedModel: string;
 }
+
+const LYRICS_RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    language: { type: 'STRING' },
+    lrc: { type: 'STRING' },
+  },
+  required: ['language', 'lrc'],
+};
+
+const getAudioMimeType = (uri: string): string => {
+  const ext = uri.split('.').pop()?.toLowerCase() ?? '';
+  switch (ext) {
+    case 'wav':
+      return 'audio/wav';
+    case 'm4a':
+    case 'aac':
+      return 'audio/mp4';
+    case 'ogg':
+      return 'audio/ogg';
+    case 'mp4':
+    case 'mov':
+      return 'video/mp4';
+    default:
+      return 'audio/mp3';
+  }
+};
 
 export const testGeminiApiKey = async (apiKey: string): Promise<boolean> => {
   return verifyGeminiConnection(apiKey);
@@ -22,29 +49,26 @@ export const generateSyncedLyricsWithGemini = async (
     encoding: FileSystem.EncodingType.Base64,
   });
 
-  const prompt = [
-    'You are a precision karaoke lyric transcription and synchronization engineer.',
-    'Listen carefully to the attached audio track.',
-    '1. Detect the primary language of the vocals (return ISO 639-1 code like "de", "en", "es", "fr").',
-    '2. Transcribe every sung line accurately in its original language.',
-    '3. Assign exact start timestamps in standard LRC format [mm:ss.xx] where each line begins.',
-    'Return ONLY a valid JSON object with this exact schema and no markdown fences:',
-    '{"language": "en", "lrc": "[00:12.40] First line of the song\\n[00:16.80] Second line"}',
-  ].join('\n');
+  const system =
+    'You are a precision karaoke lyric transcription and synchronization engineer. ' +
+    'Listen carefully to the attached audio track, detect the primary language of the vocals, ' +
+    'transcribe every sung line accurately in its original language, and assign exact start ' +
+    'timestamps in standard LRC format [mm:ss.xx]. Answer only with valid JSON matching the schema.';
 
-  const { text: rawText, usedModel } = await generateContentWithFallback({
+  const userPrompt =
+    '1. Detect the primary language of the vocals (return ISO 639-1 code like "de", "en", "es", "fr").\n' +
+    '2. Transcribe every sung line accurately in its original language.\n' +
+    '3. Assign exact start timestamps in standard LRC format [mm:ss.xx] where each line begins.\n' +
+    'Example lrc value: "[00:12.40] First line of the song\\n[00:16.80] Second line"';
+
+  const { text: rawText, model: usedModel } = await generateAudioJsonWithGemini({
     apiKey,
+    system,
+    userPrompt,
+    audioBase64: base64Audio,
+    mimeType: getAudioMimeType(compressedAudioUri),
+    responseSchema: LYRICS_RESPONSE_SCHEMA,
     temperature: 0.1,
-    responseMimeType: 'application/json',
-    parts: [
-      { text: prompt },
-      {
-        inline_data: {
-          mime_type: 'audio/mp3',
-          data: base64Audio,
-        },
-      },
-    ],
   });
 
   const cleanedJson = rawText.replace(/```json|```/g, '').trim();
