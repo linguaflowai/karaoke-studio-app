@@ -67,6 +67,16 @@ export interface ApiKeyConfig {
   replicateApiKey: string | null;
 }
 
-export type ThemePreference = 'system' | 'dark' | 'light';
+export type ThemePreference = 'system' | 'dark' | 'light' | 'custom';
+
+export interface CustomThemeConfig {
+  name: string;
+  isDarkBase: boolean;
+  background: string;
+  surface: string;
+  accent: string;
+  secondaryAccent: string;
+  lyricActive: string;
+}
 
 export type LanguagePreference = 'system' | 'de' | 'en';
