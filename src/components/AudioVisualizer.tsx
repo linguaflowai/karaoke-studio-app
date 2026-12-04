@@ -9,6 +9,8 @@ interface AudioVisualizerProps {
 }
 
 const BAR_COUNT = 16;
+const INPUT_RANGE =;
+const OUTPUT_RANGE =;
 
 export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
   isPlaying,
@@ -89,8 +91,8 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
       <View style={styles.barsRow}>
         {animValues.map((anim, idx) => {
           const barHeight = anim.interpolate({
-            inputRange:,
-            outputRange:,
+            inputRange: INPUT_RANGE,
+            outputRange: OUTPUT_RANGE,
           });
           const barColor =
             idx % 2 === 0 ? colors.accent : colors.secondaryAccent;
