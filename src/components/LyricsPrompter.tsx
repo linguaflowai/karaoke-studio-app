@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  LayoutChangeEvent,
   ScrollView,
   StyleSheet,
   Text,
@@ -16,7 +17,22 @@ interface LyricsPrompterProps {
   onSeekToMs: (ms: number) => void;
 }
 
-const ITEM_ESTIMATED_HEIGHT = 58;
+type LineLayout = { y: number; h: number };
+
+const FONT_SIZE = 21;
+const LINE_HEIGHT = 30;
+
+/**
+ * Schaetzt, wie lange eine Zeile tatsaechlich gesungen wird. LRC kennt nur den
+ * Zeilenbeginn, nicht das Zeilenende. Daher wird die Dauer begrenzt, damit die
+ * Hervorhebung bei Instrumental-Pausen nicht bis zur naechsten Zeile "kriecht".
+ */
+const estimateSungDurationMs = (line: LrcLine, wordCount: number): number => {
+  const end = line.endTimeMs ?? line.startTimeMs + 5000;
+  const available = Math.max(300, end - line.startTimeMs);
+  const estimated = Math.max(1500, wordCount * 450);
+  return Math.max(300, Math.min(available * 0.92, estimated));
+};
 
 export const LyricsPrompter: React.FC<LyricsPrompterProps> = ({
   lyrics,
@@ -26,6 +42,9 @@ export const LyricsPrompter: React.FC<LyricsPrompterProps> = ({
   const { colors } = useTheme();
   const { t } = useI18n();
   const scrollRef = useRef<ScrollView>(null);
+  const layoutsRef = useRef<Map<number, LineLayout>>(new Map());
+  const activeIndexRef = useRef(-1);
+  const [containerH, setContainerH] = useState(0);
 
   const activeIndex = useMemo(() => {
     if (lyrics.length === 0) return -1;
@@ -40,12 +59,58 @@ export const LyricsPrompter: React.FC<LyricsPrompterProps> = ({
     return found;
   }, [lyrics, currentPositionMs]);
 
-  useEffect(() => {
-    if (activeIndex >= 0 && scrollRef.current) {
-      const targetY = Math.max(0, activeIndex * ITEM_ESTIMATED_HEIGHT - 90);
+  const scrollToIndex = useCallback(
+    (index: number) => {
+      if (!scrollRef.current || containerH <= 0) return;
+      if (index < 0) {
+        scrollRef.current.scrollTo({ y: 0, animated: true });
+        return;
+      }
+      const layout = layoutsRef.current.get(index);
+      if (!layout) return;
+      const targetY = Math.max(0, layout.y + layout.h / 2 - containerH / 2);
       scrollRef.current.scrollTo({ y: targetY, animated: true });
+    },
+    [containerH]
+  );
+
+  useEffect(() => {
+    activeIndexRef.current = activeIndex;
+    scrollToIndex(activeIndex);
+  }, [activeIndex, scrollToIndex]);
+
+  // Neue Zeilen-Daten (andere Lyrics) -> gemessene Positionen verwerfen
+  useEffect(() => {
+    layoutsRef.current = new Map();
+  }, [lyrics]);
+
+  const handleLineLayout = (index: number) => (e: LayoutChangeEvent) => {
+    const { y, height } = e.nativeEvent.layout;
+    layoutsRef.current.set(index, { y, h: height });
+    if (index === activeIndexRef.current) {
+      scrollToIndex(index);
     }
-  }, [activeIndex]);
+  };
+
+  // Wortgenaue Hervorhebung (naeherungsweise, proportional zur Wortlaenge)
+  const activeWords = useMemo(() => {
+    if (activeIndex < 0) return [] as { text: string; startFrac: number }[];
+    const words = lyrics[activeIndex].text.split(/\s+/).filter(Boolean);
+    const totalWeight = words.reduce((sum, w) => sum + w.length + 1, 0) || 1;
+    let cumulative = 0;
+    return words.map((w) => {
+      const startFrac = cumulative / totalWeight;
+      cumulative += w.length + 1;
+      return { text: w, startFrac };
+    });
+  }, [lyrics, activeIndex]);
+
+  const activeProgress = useMemo(() => {
+    if (activeIndex < 0) return 0;
+    const line = lyrics[activeIndex];
+    const dur = estimateSungDurationMs(line, activeWords.length || 1);
+    return Math.max(0, Math.min(1, (currentPositionMs - line.startTimeMs) / dur));
+  }, [lyrics, activeIndex, activeWords, currentPositionMs]);
 
   if (lyrics.length === 0) {
     return (
@@ -68,48 +133,61 @@ export const LyricsPrompter: React.FC<LyricsPrompterProps> = ({
         styles.container,
         { backgroundColor: colors.surface, borderColor: colors.border },
       ]}
+      onLayout={(e) => setContainerH(e.nativeEvent.layout.height)}
     >
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingVertical: Math.max(24, containerH / 2) },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         {lyrics.map((line, index) => {
           const isCurrent = index === activeIndex;
           const isPast = index < activeIndex;
 
-          const textColor = isCurrent
-            ? colors.lyricActive
-            : isPast
-              ? colors.lyricPast
-              : colors.lyricUpcoming;
-
           return (
             <TouchableOpacity
               key={line.id}
               activeOpacity={0.7}
               onPress={() => onSeekToMs(line.startTimeMs)}
+              onLayout={handleLineLayout(index)}
               style={[
                 styles.lineWrapper,
-                isCurrent && {
-                  backgroundColor: colors.surfaceElevated,
-                  borderLeftColor: colors.lyricActive,
-                  borderLeftWidth: 4,
-                },
+                isCurrent && { backgroundColor: colors.surfaceElevated },
               ]}
             >
-              <Text
-                style={[
-                  styles.lyricText,
-                  {
-                    color: textColor,
-                    fontSize: isCurrent ? 20 : 16,
-                    fontWeight: isCurrent ? '800' : '500',
-                  },
-                ]}
-              >
-                {line.text}
-              </Text>
+              {isCurrent ? (
+                <Text style={styles.lyricText}>
+                  {activeWords.map((w, i) => {
+                    const sung = activeProgress >= w.startFrac;
+                    return (
+                      <Text
+                        key={`${line.id}_${i}`}
+                        style={{
+                          color: sung ? colors.lyricActive : colors.lyricUpcoming,
+                        }}
+                      >
+                        {w.text}
+                        {i < activeWords.length - 1 ? ' ' : ''}
+                      </Text>
+                    );
+                  })}
+                </Text>
+              ) : (
+                <Text
+                  style={[
+                    styles.lyricText,
+                    {
+                      color: isPast ? colors.lyricPast : colors.lyricUpcoming,
+                      opacity: isPast ? 0.7 : 0.55,
+                    },
+                  ]}
+                >
+                  {line.text}
+                </Text>
+              )}
             </TouchableOpacity>
           );
         })}
@@ -126,19 +204,20 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   scrollContent: {
-    paddingVertical: 24,
     paddingHorizontal: 14,
     gap: 6,
   },
   lineWrapper: {
-    minHeight: 48,
-    paddingVertical: 10,
+    paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 10,
     justifyContent: 'center',
   },
   lyricText: {
-    lineHeight: 26,
+    fontSize: FONT_SIZE,
+    lineHeight: LINE_HEIGHT,
+    fontWeight: '700',
+    textAlign: 'center',
   },
   emptyContainer: {
     flex: 1,
