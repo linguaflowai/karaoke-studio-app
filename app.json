@@ -21,6 +21,8 @@
     "plugins": [
       "expo-secure-store",
       "expo-localization",
+      "expo-audio",
+      "expo-video",
       [
         "expo-document-picker",
         {
@@ -28,6 +30,3 @@
         }
       ],
       "./plugins/withCrashLogger"
-    ]
-  }
-}
