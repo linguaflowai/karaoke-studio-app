@@ -31,8 +31,8 @@ export const FALLBACK_GEMINI_MODELS: string[] = [
   'gemini-2.5-flash-lite',
 ];
 
-const AUDIO_TIMEOUT_MS = 45000;
-const TOTAL_TIMEOUT_MS = 90000;
+const AUDIO_TIMEOUT_MS = 150000;
+const TOTAL_TIMEOUT_MS = 330000;
 const RETRY_WAIT_MS = 1500;
 const HEAL_TIMEOUT_MS = 10000;
 const MODEL_BLOCK_MS = 2 * 60 * 1000;

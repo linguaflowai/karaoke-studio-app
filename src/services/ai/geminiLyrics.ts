@@ -10,6 +10,9 @@ export interface GeminiLyricsResult {
   usedModel: string;
 }
 
+// Gemini erlaubt ca. 20 MB pro Anfrage; Base64 vergroessert um ca. 33 %.
+const MAX_INLINE_AUDIO_BYTES = 14 * 1024 * 1024;
+
 const LYRICS_RESPONSE_SCHEMA = {
   type: 'OBJECT',
   properties: {
@@ -45,6 +48,16 @@ export const generateSyncedLyricsWithGemini = async (
   compressedAudioUri: string,
   apiKey: string
 ): Promise<GeminiLyricsResult> => {
+  const info = await FileSystem.getInfoAsync(compressedAudioUri);
+  const sizeBytes = info.exists && 'size' in info ? Number(info.size) : 0;
+  if (sizeBytes > MAX_INLINE_AUDIO_BYTES) {
+    const mb = (sizeBytes / (1024 * 1024)).toFixed(1);
+    throw new Error(
+      `Datei zu gross fuer die KI-Analyse (${mb} MB, Limit ca. 14 MB). ` +
+        'Bitte eine kleinere Audiodatei verwenden oder die KI-Songtext-Option ausschalten.'
+    );
+  }
+
   const base64Audio = await FileSystem.readAsStringAsync(compressedAudioUri, {
     encoding: FileSystem.EncodingType.Base64,
   });
