@@ -15,7 +15,8 @@ import {
   useRoute,
 } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Audio, AVPlaybackStatus, ResizeMode, Video } from 'expo-av';
+import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
+import { useVideoPlayer, VideoView } from 'expo-video';
 import * as Sharing from 'expo-sharing';
 import Slider from '@react-native-community/slider';
 import { KaraokeProject, MixerSettings } from '../types/karaoke';
@@ -43,6 +44,48 @@ const formatTime = (ms: number): string => {
   return `${m}:${String(s).padStart(2, '0')}`;
 };
 
+const ProjectVideoStage: React.FC<{
+  uri: string;
+  isPlaying: boolean;
+  playbackRate: number;
+  seekMs: number | null;
+}> = ({ uri, isPlaying, playbackRate, seekMs }) => {
+  const { colors } = useTheme();
+  const player = useVideoPlayer(uri, (p) => {
+    p.muted = true;
+    p.loop = false;
+  });
+
+  useEffect(() => {
+    player.playbackRate = playbackRate;
+  }, [player, playbackRate]);
+
+  useEffect(() => {
+    if (isPlaying) {
+      player.play();
+    } else {
+      player.pause();
+    }
+  }, [player, isPlaying]);
+
+  useEffect(() => {
+    if (seekMs !== null) {
+      player.currentTime = seekMs / 1000;
+    }
+  }, [player, seekMs]);
+
+  return (
+    <View style={[styles.videoWrapper, { borderColor: colors.border }]}>
+      <VideoView
+        player={player}
+        style={styles.video}
+        contentFit="contain"
+        nativeControls={false}
+      />
+    </View>
+  );
+};
+
 export const PlayerScreen: React.FC = () => {
   const route = useRoute<PlayerRouteProp>();
   const navigation = useNavigation<NavProp>();
@@ -54,26 +97,26 @@ export const PlayerScreen: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [positionMs, setPositionMs] = useState(0);
   const [durationMs, setDurationMs] = useState(1);
+  const [videoSeekTriggerMs, setVideoSeekTriggerMs] = useState<number | null>(null);
   const [exporting, setExporting] = useState(false);
 
-  const videoRef = useRef<Video | null>(null);
-  const instrumentalSoundRef = useRef<Audio.Sound | null>(null);
-  const vocalSoundRef = useRef<Audio.Sound | null>(null);
+  const instrumentalPlayerRef = useRef<AudioPlayer | null>(null);
+  const vocalPlayerRef = useRef<AudioPlayer | null>(null);
 
-  const unloadAudioTracks = async () => {
-    if (instrumentalSoundRef.current) {
-      await instrumentalSoundRef.current.unloadAsync();
-      instrumentalSoundRef.current = null;
+  const unloadAudioTracks = () => {
+    if (instrumentalPlayerRef.current) {
+      instrumentalPlayerRef.current.remove();
+      instrumentalPlayerRef.current = null;
     }
-    if (vocalSoundRef.current) {
-      await vocalSoundRef.current.unloadAsync();
-      vocalSoundRef.current = null;
+    if (vocalPlayerRef.current) {
+      vocalPlayerRef.current.remove();
+      vocalPlayerRef.current = null;
     }
   };
-
-  useFocusEffect(
+    useFocusEffect(
     useCallback(() => {
       let mounted = true;
+      let pollTimer: ReturnType<typeof setInterval> | null = null;
 
       const init = async () => {
         const loaded = await getProjectById(projectId);
@@ -81,46 +124,37 @@ export const PlayerScreen: React.FC = () => {
         setProject(loaded);
         setDurationMs(Math.max(1, loaded.durationMs));
 
-        await Audio.setAudioModeAsync({
-          playsInSilentModeIOS: true,
-          staysActiveInBackground: false,
+        await setAudioModeAsync({
+          playsInSilentMode: true,
+          shouldPlayInBackground: false,
         });
 
-        await unloadAudioTracks();
+        unloadAudioTracks();
 
-        const { sound: instSound } = await Audio.Sound.createAsync(
-          { uri: loaded.tracks.instrumentalUri },
-          {
-            shouldPlay: false,
-            volume: loaded.mixer.instrumentalVolume,
-            rate: loaded.mixer.playbackRate,
-            shouldCorrectPitch: true,
-          },
-          (status: AVPlaybackStatus) => {
-            if (!status.isLoaded) return;
-            setPositionMs(status.positionMillis);
-            if (status.durationMillis) {
-              setDurationMs(status.durationMillis);
-            }
-            if (status.didJustFinish) {
-              setIsPlaying(false);
-            }
-          }
-        );
+        const instPlayer = createAudioPlayer({ uri: loaded.tracks.instrumentalUri });
+        instPlayer.volume = loaded.mixer.instrumentalVolume;
+        instPlayer.setPlaybackRate(loaded.mixer.playbackRate);
 
-        const { sound: vocSound } = await Audio.Sound.createAsync(
-          { uri: loaded.tracks.vocalsUri },
-          {
-            shouldPlay: false,
-            volume: loaded.mixer.vocalAssistVolume,
-            rate: loaded.mixer.playbackRate,
-            shouldCorrectPitch: true,
-          }
-        );
+        const vocPlayer = createAudioPlayer({ uri: loaded.tracks.vocalsUri });
+        vocPlayer.volume = loaded.mixer.vocalAssistVolume;
+        vocPlayer.setPlaybackRate(loaded.mixer.playbackRate);
 
         if (mounted) {
-          instrumentalSoundRef.current = instSound;
-          vocalSoundRef.current = vocSound;
+          instrumentalPlayerRef.current = instPlayer;
+          vocalPlayerRef.current = vocPlayer;
+
+          pollTimer = setInterval(() => {
+            if (!instrumentalPlayerRef.current) return;
+            const curMs = Math.round(instrumentalPlayerRef.current.currentTime * 1000);
+            const durMs = Math.round(instrumentalPlayerRef.current.duration * 1000);
+            setPositionMs(curMs);
+            if (durMs > 0) {
+              setDurationMs(durMs);
+            }
+            if (!instrumentalPlayerRef.current.playing && curMs >= durMs - 150 && durMs > 0) {
+              setIsPlaying(false);
+            }
+          }, 120);
         }
       };
 
@@ -128,39 +162,36 @@ export const PlayerScreen: React.FC = () => {
 
       return () => {
         mounted = false;
+        if (pollTimer) clearInterval(pollTimer);
         unloadAudioTracks();
       };
     }, [projectId])
   );
-    const handleTogglePlay = async () => {
-    const inst = instrumentalSoundRef.current;
-    const voc = vocalSoundRef.current;
+
+  const handleTogglePlay = () => {
+    const inst = instrumentalPlayerRef.current;
+    const voc = vocalPlayerRef.current;
     if (!inst || !voc) return;
 
     if (isPlaying) {
-      await Promise.all([
-        inst.pauseAsync(),
-        voc.pauseAsync(),
-        videoRef.current?.pauseAsync(),
-      ]);
+      inst.pause();
+      voc.pause();
       setIsPlaying(false);
     } else {
-      await Promise.all([
-        inst.playAsync(),
-        voc.playAsync(),
-        videoRef.current?.playAsync(),
-      ]);
+      inst.play();
+      voc.play();
       setIsPlaying(true);
     }
   };
 
   const handleSeekToMs = async (targetMs: number) => {
     const clamped = Math.max(0, Math.min(durationMs, targetMs));
+    const sec = clamped / 1000;
     setPositionMs(clamped);
+    setVideoSeekTriggerMs(clamped);
     await Promise.all([
-      instrumentalSoundRef.current?.setPositionAsync(clamped),
-      vocalSoundRef.current?.setPositionAsync(clamped),
-      videoRef.current?.setPositionAsync(clamped),
+      instrumentalPlayerRef.current?.seekTo(sec),
+      vocalPlayerRef.current?.seekTo(sec),
     ]);
   };
 
@@ -169,13 +200,14 @@ export const PlayerScreen: React.FC = () => {
     const nextProject: KaraokeProject = { ...project, mixer: updated };
     setProject(nextProject);
 
-    await Promise.all([
-      instrumentalSoundRef.current?.setVolumeAsync(updated.instrumentalVolume),
-      vocalSoundRef.current?.setVolumeAsync(updated.vocalAssistVolume),
-      instrumentalSoundRef.current?.setRateAsync(updated.playbackRate, true),
-      vocalSoundRef.current?.setRateAsync(updated.playbackRate, true),
-      videoRef.current?.setRateAsync(updated.playbackRate, true),
-    ]);
+    if (instrumentalPlayerRef.current) {
+      instrumentalPlayerRef.current.volume = updated.instrumentalVolume;
+      instrumentalPlayerRef.current.setPlaybackRate(updated.playbackRate);
+    }
+    if (vocalPlayerRef.current) {
+      vocalPlayerRef.current.volume = updated.vocalAssistVolume;
+      vocalPlayerRef.current.setPlaybackRate(updated.playbackRate);
+    }
 
     await saveProject(nextProject);
   };
@@ -183,7 +215,7 @@ export const PlayerScreen: React.FC = () => {
   const handleExportVideo = async () => {
     if (!project) return;
     if (isPlaying) {
-      await handleTogglePlay();
+      handleTogglePlay();
     }
     setExporting(true);
     try {
@@ -230,18 +262,13 @@ export const PlayerScreen: React.FC = () => {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.content}>
-        {/* Video-Bühne oder Audio-Visualizer */}
         {project.mediaKind === 'video' ? (
-          <View style={[styles.videoWrapper, { borderColor: colors.border }]}>
-            <Video
-              ref={videoRef}
-              source={{ uri: project.tracks.originalUri }}
-              style={styles.video}
-              resizeMode={ResizeMode.CONTAIN}
-              isMuted
-              shouldPlay={false}
-            />
-          </View>
+          <ProjectVideoStage
+            uri={project.tracks.originalUri}
+            isPlaying={isPlaying}
+            playbackRate={project.mixer.playbackRate}
+            seekMs={videoSeekTriggerMs}
+          />
         ) : (
           <AudioVisualizer
             isPlaying={isPlaying}
@@ -250,14 +277,12 @@ export const PlayerScreen: React.FC = () => {
           />
         )}
 
-        {/* Synchronisierter Karaoke-Teleprompter */}
         <LyricsPrompter
           lyrics={project.lyrics}
           currentPositionMs={positionMs}
           onSeekToMs={handleSeekToMs}
         />
 
-        {/* Transport & Zeit-Slider */}
         <View
           style={[
             styles.transportCard,
@@ -295,10 +320,8 @@ export const PlayerScreen: React.FC = () => {
           </View>
         </View>
 
-        {/* Echtzeit-Mixer (Instrumental, Stimmhilfe, Tempo) */}
         <MixerPanel mixer={project.mixer} onChangeMixer={handleMixerChange} />
 
-        {/* Aktionsleiste: Lyrics bearbeiten & Video exportieren */}
         <View style={styles.bottomActions}>
           <StudioButton
             variant="secondary"
