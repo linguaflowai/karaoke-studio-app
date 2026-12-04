@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import * as DocumentPicker from 'expo-document-picker';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import { KaraokeProject, LrcLine } from '../types/karaoke';
 import { getProjectById, saveProject } from '../storage/projectRepository';
 import {
@@ -120,7 +120,8 @@ export const LyricsEditorScreen: React.FC = () => {
     await saveProject({ ...project, lyrics: validLines });
     navigation.goBack();
   };
-    return (
+
+  return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.topBar}>
         <StudioButton
