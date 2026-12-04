@@ -1,14 +1,11 @@
 name: Build Android Release APK
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 jobs:
   build-apk:
-    name: Build Unsigned & Debug Android APK
+    name: Build Android Release APK (Manual)
     runs-on: ubuntu-latest
 
     steps:
