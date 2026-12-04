@@ -23,7 +23,7 @@ export class AiError extends Error {
   }
 }
 
-const GEMINI_BASE = 'https://googleapis.com';
+const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
 export const PRIMARY_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 export const FALLBACK_GEMINI_MODELS: string[] = [
