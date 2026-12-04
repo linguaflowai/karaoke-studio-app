@@ -1,0 +1,38 @@
+ {
+  "expo": {
+    "name": "Karaoke Studio",
+    "slug": "karaoke-studio-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "com.linguaflowai.karaokestudio",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#0F111A"
+      },
+      "permissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VIDEO"
+      ]
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-localization",
+      [
+        "expo-document-picker",
+        {
+          "iCloudContainerEnvironment": "Production"
+        }
+      ],
+      [
+        "ffmpeg-kit-react-native",
+        {
+          "package": "full-gpl"
+        }
+      ]
+    ]
+  }
+ }
