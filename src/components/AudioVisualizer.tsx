@@ -9,8 +9,8 @@ interface AudioVisualizerProps {
 }
 
 const BAR_COUNT = 16;
-const INPUT_RANGE =;
-const OUTPUT_RANGE =;
+const INPUT_RANGE = Array.of(0, 1);
+const OUTPUT_RANGE = Array.of(10, 56);
 
 export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
   isPlaying,
