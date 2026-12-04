@@ -27,7 +27,6 @@
           "iCloudContainerEnvironment": "Production"
         }
       ],
-      "./plugins/withFfmpegFullGpl",
       "./plugins/withCrashLogger"
     ]
   }
