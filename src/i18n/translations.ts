@@ -1,5 +1,78 @@
-import { TranslationStrings } from './translations';
-
+export interface TranslationStrings {
+  appName: string;
+  libraryTitle: string;
+  libraryEmptyTitle: string;
+  libraryEmptySubtitle: string;
+  importMediaBtn: string;
+  settingsBtn: string;
+  renameTitle: string;
+  deleteConfirmTitle: string;
+  deleteConfirmMsg: string;
+  cancel: string;
+  save: string;
+  delete: string;
+  rename: string;
+  setupTitle: string;
+  separationModeLabel: string;
+  modeLocalTitle: string;
+  modeLocalDesc: string;
+  modeCloudTitle: string;
+  modeCloudDesc: string;
+  generateLyricsSwitch: string;
+  generateLyricsDesc: string;
+  startProcessingBtn: string;
+  missingGeminiKeyWarn: string;
+  missingReplicateKeyWarn: string;
+  stepSeparating: string;
+  stepExtracting: string;
+  stepGeneratingLyrics: string;
+  stepExporting: string;
+  playerTitle: string;
+  mixerInstrumental: string;
+  mixerVocalAssist: string;
+  mixerTempo: string;
+  editLyricsBtn: string;
+  exportVideoBtn: string;
+  exportSuccessTitle: string;
+  exportSuccessMsg: string;
+  noLyricsYet: string;
+  editorTitle: string;
+  importLrcBtn: string;
+  addLineBtn: string;
+  settingsTitle: string;
+  apiKeysSection: string;
+  geminiKeyLabel: string;
+  replicateKeyLabel: string;
+  testConnectionBtn: string;
+  keySavedMsg: string;
+  keyDeletedMsg: string;
+  testSuccessMsg: string;
+  testFailedMsg: string;
+  appearanceSection: string;
+  themeSystem: string;
+  themeDark: string;
+  themeLight: string;
+  themeCustom: string;
+  openThemeEditorBtn: string;
+  themeEditorTitle: string;
+  themePresetsLabel: string;
+  themeBaseModeLabel: string;
+  themeColorBg: string;
+  themeColorSurface: string;
+  themeColorAccent: string;
+  themeColorLyric: string;
+  themePreviewLabel: string;
+  languageSection: string;
+  langSystem: string;
+  langDe: string;
+  langEn: string;
+  legalSection: string;
+  privacyPolicy: string;
+  imprint: string;
+  privacyUrl: string;
+  imprintUrl: string;
+  toolDisclaimer: string;
+}
 export const translations: Record<'de' | 'en', TranslationStrings> = {
   de: {
     appName: 'Karaoke Studio',
@@ -52,10 +125,20 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     keyDeletedMsg: 'API-Key gelöscht.',
     testSuccessMsg: 'Verbindung erfolgreich bestätigt!',
     testFailedMsg: 'Verbindung fehlgeschlagen. Bitte Key prüfen.',
-    appearanceSection: 'Erscheinungsbild',
+    appearanceSection: 'Erscheinungsbild & Design',
     themeSystem: 'System',
     themeDark: 'Dunkel',
     themeLight: 'Hell',
+    themeCustom: 'Eigenes Design',
+    openThemeEditorBtn: 'Design-Editor öffnen',
+    themeEditorTitle: 'Eigenes Studio-Design',
+    themePresetsLabel: 'Studio-Vorlagen (1-Klick)',
+    themeBaseModeLabel: 'Text-Kontrast Basis',
+    themeColorBg: 'App-Hintergrund',
+    themeColorSurface: 'Karten & Mixer-Fläche',
+    themeColorAccent: 'Hauptfarbe & Buttons',
+    themeColorLyric: 'Aktive Karaoke-Zeile',
+    themePreviewLabel: 'Live-Vorschau',
     languageSection: 'App-Sprache',
     langSystem: 'Systemsprache',
     langDe: 'Deutsch',
@@ -119,10 +202,20 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     keyDeletedMsg: 'API key removed.',
     testSuccessMsg: 'Connection verified successfully!',
     testFailedMsg: 'Connection failed. Please verify your key.',
-    appearanceSection: 'Appearance',
+    appearanceSection: 'Appearance & Theme',
     themeSystem: 'System',
     themeDark: 'Dark',
     themeLight: 'Light',
+    themeCustom: 'Custom Theme',
+    openThemeEditorBtn: 'Open Theme Editor',
+    themeEditorTitle: 'Custom Studio Theme',
+    themePresetsLabel: 'Studio Presets (1-Tap)',
+    themeBaseModeLabel: 'Text Contrast Base',
+    themeColorBg: 'App Background',
+    themeColorSurface: 'Cards & Mixer Surface',
+    themeColorAccent: 'Primary Accent & Buttons',
+    themeColorLyric: 'Active Karaoke Line',
+    themePreviewLabel: 'Live Preview',
     languageSection: 'App Language',
     langSystem: 'System Default',
     langDe: 'Deutsch',
