@@ -12,13 +12,16 @@ const withFfmpegFullGpl = (config) => {
         );
       }
 
-      if (!contents.includes('io.github.maitrungduc1410:ffmpeg-kit-full-gpl')) {
+      if (!contents.includes('dev.ffmpegkit-maintained:ffmpeg-kit-full-gpl')) {
         contents += `
 allprojects {
+    repositories {
+        mavenCentral()
+    }
     configurations.all {
         resolutionStrategy.eachDependency { details ->
             if (details.requested.group == 'com.arthenica' && details.requested.name.startsWith('ffmpeg-kit')) {
-                details.useTarget "io.github.maitrungduc1410:ffmpeg-kit-full-gpl:6.0.1"
+                details.useTarget "dev.ffmpegkit-maintained:ffmpeg-kit-full-gpl:6.0.3"
             }
         }
     }
