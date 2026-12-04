@@ -1,4 +1,4 @@
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import { LrcLine, MediaKind } from '../../types/karaoke';
 import { serializeToSrt } from '../ai/lrcParser';
 
@@ -7,7 +7,6 @@ const toNativePath = (uri: string): string => {
 };
 
 const runFfmpegCommand = async (command: string): Promise<void> => {
-  // Lazy-Load verhindert Abstürze beim App-Start
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const ffmpegModule = require('ffmpeg-kit-react-native');
   const FFmpegKit = ffmpegModule.FFmpegKit;
@@ -67,6 +66,7 @@ export const extractCompressedAudioForAi = async (
 
   return compressedUri;
 };
+
 export interface ExportKaraokeVideoOptions {
   projectDir: string;
   mediaKind: MediaKind;
