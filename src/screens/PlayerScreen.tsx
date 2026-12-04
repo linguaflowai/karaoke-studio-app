@@ -2,12 +2,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  SafeAreaView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   RouteProp,
   useFocusEffect,
@@ -253,14 +253,14 @@ export const PlayerScreen: React.FC = () => {
 
   if (!project) {
     return (
-      <SafeAreaView style={[styles.centerBox, { backgroundColor: colors.background }]}>
+      <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.centerBox, { backgroundColor: colors.background }]}>
         <ActivityIndicator size="large" color={colors.accent} />
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.content}>
         {project.mediaKind === 'video' ? (
           <ProjectVideoStage

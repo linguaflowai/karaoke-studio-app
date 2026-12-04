@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Linking,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   deleteGeminiApiKey,
   deleteReplicateApiKey,
@@ -91,7 +91,7 @@ export const SettingsScreen: React.FC = () => {
     { key: 'en', label: t.langEn },
   ];
     return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* BYOK API-Keys */}
         <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>
