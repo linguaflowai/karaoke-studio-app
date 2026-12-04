@@ -117,7 +117,7 @@ export const StudioSetupScreen: React.FC = () => {
       }
 
       let lyrics: LrcLine[] = [];
-      let detectedLanguage = locale;
+      let detectedLanguage: string = locale;
 
       if (enableAiLyrics && geminiKey && compressedAudioUri) {
         setStep('generating_lyrics');
