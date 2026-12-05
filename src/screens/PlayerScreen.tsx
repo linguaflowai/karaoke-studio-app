@@ -279,8 +279,10 @@ export const PlayerScreen: React.FC = () => {
 
         <LyricsPrompter
           lyrics={project.lyrics}
-          currentPositionMs={positionMs}
-          onSeekToMs={handleSeekToMs}
+          currentPositionMs={positionMs + (project.mixer.lyricsOffsetMs ?? 0)}
+          onSeekToMs={(ms) => handleSeekToMs(ms - (project.mixer.lyricsOffsetMs ?? 0))}
+          offsetMs={project.mixer.lyricsOffsetMs ?? 0}
+          onChangeOffset={(v) => handleMixerChange({ ...project.mixer, lyricsOffsetMs: v })}
         />
 
         <View
