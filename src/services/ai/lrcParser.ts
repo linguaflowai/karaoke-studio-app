@@ -31,15 +31,29 @@ export const parseLrcTimestampToMs = (timestampTag: string): number | null => {
   return minutes * 60_000 + seconds * 1000 + milliseconds;
 };
 
-export const parseLrcString = (rawLrc: string): LrcLine[] => {
-  // Wandelt literale "\n" (escaped von Gemini) in echte Zeilenumbrüche um
-  // und trennt auch direkt aneinanderhängende [mm:ss.xx]-Tags sauber auf
-  const normalized = rawLrc
-    .replace(/\\r\\n/g, '\n')
-    .replace(/\\n/g, '\n')
-    .replace(/([^\n])(\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\])/g, '$1\n$2');
+/**
+ * Macht LRC-Text robust: wandelt woertlich ausgegebene "\\n" in echte Zeilenumbrueche
+ * um und trennt mehrere Zeitstempel, die in einer Zeile gelandet sind.
+ */
+export const normalizeRawLrc = (rawLrc: string): string =>
+  rawLrc
+    .replace(/\\r\\n|\\n|\\r/g, '\n')
+    .replace(/\s*(\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\])/g, '\n$1');
 
-  const lines = normalized.split(/\r?\n/);
+/** Repariert bereits gespeicherte Zeilen, falls mehrere Zeitstempel in einem Text stecken. */
+export const repairLrcLines = (lines: LrcLine[]): LrcLine[] => {
+  const needsRepair = lines.some(
+    (l) => /\\n/.test(l.text) || /\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]/.test(l.text)
+  );
+  if (!needsRepair) return lines;
+  const raw = lines
+    .map((l) => `${formatMsToLrcTimestamp(l.startTimeMs)} ${l.text}`)
+    .join('\n');
+  return parseLrcString(raw);
+};
+
+export const parseLrcString = (rawLrc: string): LrcLine[] => {
+  const lines = normalizeRawLrc(rawLrc).split(/\r?\n/);
   const parsed: LrcLine[] = [];
 
   lines.forEach((rawLine, idx) => {

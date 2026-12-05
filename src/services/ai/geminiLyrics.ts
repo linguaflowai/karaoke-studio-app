@@ -72,6 +72,7 @@ export const generateSyncedLyricsWithGemini = async (
     '1. Detect the primary language of the vocals (return ISO 639-1 code like "de", "en", "es", "fr").\n' +
     '2. Transcribe every sung line accurately in its original language.\n' +
     '3. Assign exact start timestamps in standard LRC format [mm:ss.xx] where each line begins.\n' +
+    'Put each lyric line on its own line inside the lrc string, separated by a single newline escape. Never output the two characters backslash and n as visible text.\n' +
     'Example lrc value: "[00:12.40] First line of the song\\n[00:16.80] Second line"';
 
   const { text: rawText, model: usedModel } = await generateAudioJsonWithGemini({
