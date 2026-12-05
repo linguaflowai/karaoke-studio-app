@@ -17,6 +17,8 @@ export const ms: Partial<TranslationStrings> = {
   rename: "Namakan Semula",
   setupTitle: "Persediaan Studio",
   separationModeLabel: "Pilih Pengasingan Vokal",
+  modePhaseTitle: "Mod Karaoke (kurangkan vokal)",
+  modePhaseDesc: "Mengasingkan vokal dan instrumental secara terus pada peranti anda (kaedah mid/side, bes dikekalkan). Percuma, tiada akaun diperlukan. Hasil bergantung pada lagu; rakaman mono tidak boleh diasingkan.",
   modeLocalTitle: "Mod Tempatan (Audio Asal)",
   modeLocalDesc: "Menggunakan audio asal tanpa perubahan; vokal tidak dibuang. Tiada akaun, tiada kunci API diperlukan untuk mod ini dan percuma.",
   generateLyricsSwitch: "Lirik AI & Cap Masa (Gemini)",

@@ -17,6 +17,8 @@ export const nl: Partial<TranslationStrings> = {
   rename: "Hernoemen",
   setupTitle: "Studiovoorbereiding",
   separationModeLabel: "Kies vocale scheiding",
+  modePhaseTitle: "Karaokemodus (zang dempen)",
+  modePhaseDesc: "Scheidt zang en instrumentale muziek direct op je apparaat (mid/side-methode, bas blijft behouden). Gratis, geen account nodig. Resultaten hangen af van het nummer; mono-opnames kunnen niet worden gescheiden.",
   modeLocalTitle: "Lokale modus (originele audio)",
   modeLocalDesc: "Gebruikt de originele audio ongewijzigd; zang wordt niet verwijderd. Geen account, geen API-sleutel en geen kosten voor deze modus.",
   generateLyricsSwitch: "AI-songteksten en tijdstempels (Gemini)",

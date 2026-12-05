@@ -1,5 +1,6 @@
 import type { TranslationStrings } from '../translations';
 
+// Maschinell uebersetzt (Gemini) und per Skript ergaenzt: scripts/translate-fill.mjs
 export const tr: Partial<TranslationStrings> = {
   appName: "Karaoke Studio",
   libraryTitle: "Karaoke projelerin",
@@ -16,6 +17,8 @@ export const tr: Partial<TranslationStrings> = {
   rename: "Yeniden adlandır",
   setupTitle: "Stüdyo hazırlığı",
   separationModeLabel: "Vokal ayırmayı seç",
+  modePhaseTitle: "Karaoke Modu (vokalleri azalt)",
+  modePhaseDesc: "Vokalleri ve enstrümantali doğrudan cihazınızda ayırır (mid/side yöntemi, bas korunur). Ücretsizdir, hesap gerektirmez. Sonuçlar şarkıya göre değişir; mono kayıtlar ayrılamaz.",
   modeLocalTitle: "Yerel mod (orijinal ses)",
   modeLocalDesc: "Orijinal sesi değiştirmeden kullanır; vokal kaldırılmaz. Hesap yok, bu mod için API anahtarı yok ve ücret yok.",
   generateLyricsSwitch: "Yapay zekâ ile şarkı sözü ve zaman damgaları (Gemini)",

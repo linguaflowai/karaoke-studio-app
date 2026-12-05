@@ -17,6 +17,8 @@ export const pl: Partial<TranslationStrings> = {
   rename: "Zmień nazwę",
   setupTitle: "Przygotowanie studia",
   separationModeLabel: "Wybierz separację wokalu",
+  modePhaseTitle: "Tryb karaoke (redukcja wokalu)",
+  modePhaseDesc: "Oddziela wokal od instrumentów bezpośrednio na Twoim urządzeniu (metoda mid/side, bas zostaje zachowany). Darmowe, bez konta. Wyniki zależą od utworu; nagrania mono nie mogą zostać przetworzone.",
   modeLocalTitle: "Tryb lokalny (oryginalne audio)",
   modeLocalDesc: "Używa oryginalnego dźwięku bez zmian; wokal nie jest usuwany. W tym trybie nie jest wymagane konto, klucz API ani żadne opłaty.",
   generateLyricsSwitch: "Tekst i znaczniki czasu AI (Gemini)",

@@ -17,6 +17,8 @@ export const id: Partial<TranslationStrings> = {
   rename: "Ubah Nama",
   setupTitle: "Persiapan Studio",
   separationModeLabel: "Pilih Pemisahan Vokal",
+  modePhaseTitle: "Mode Karaoke (kurangi vokal)",
+  modePhaseDesc: "Memisahkan vokal dan instrumen langsung di perangkat Anda (metode mid/side, bass tetap terjaga). Gratis, tanpa akun. Hasil bergantung pada lagu; rekaman mono tidak dapat dipisahkan.",
   modeLocalTitle: "Mode Lokal (Audio Asli)",
   modeLocalDesc: "Menggunakan audio asli tanpa perubahan; vokal tidak dihapus. Mode ini tidak memerlukan akun maupun kunci API dan gratis.",
   generateLyricsSwitch: "Lirik & Tanda Waktu AI (Gemini)",

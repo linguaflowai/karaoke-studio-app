@@ -17,6 +17,8 @@ export const tl: Partial<TranslationStrings> = {
   rename: "Palitan ang Pangalan",
   setupTitle: "Paghahanda sa Studio",
   separationModeLabel: "Pumili ng Vocal Separation",
+  modePhaseTitle: "Karaoke Mode (bawasan ang boses)",
+  modePhaseDesc: "Pinaghihiwalay ang boses at instrumental nang direkta sa iyong device (mid/side method, nananatili ang bass). Libre, walang account. Nakadepende ang resulta sa kanta; hindi mapaghihiwalay ang mga mono recording.",
   modeLocalTitle: "Lokal na Mode (Orihinal na Audio)",
   modeLocalDesc: "Ginagamit ang orihinal na audio nang walang bawas; hindi tinatanggal ang boses. Walang account, walang API key, at walang bayad para sa mode na ito.",
   generateLyricsSwitch: "AI Lyrics at Mga Timestamp (Gemini)",
