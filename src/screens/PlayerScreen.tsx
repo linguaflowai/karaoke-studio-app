@@ -19,7 +19,7 @@ import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import * as Sharing from 'expo-sharing';
 import Slider from '@react-native-community/slider';
-import { KaraokeProject, MixerSettings } from '../types/karaoke';
+import { KaraokeProject, LrcLine, MixerSettings } from '../types/karaoke';
 import {
   getProjectById,
   getProjectDirectory,
@@ -30,6 +30,7 @@ import { useTheme } from '../theme/ThemeContext';
 import { useI18n } from '../i18n/I18nContext';
 import { AudioVisualizer } from '../components/AudioVisualizer';
 import { LyricsPrompter } from '../components/LyricsPrompter';
+import { VideoLyricsOverlay } from '../components/VideoLyricsOverlay';
 import { MixerPanel } from '../components/MixerPanel';
 import { StudioButton } from '../components/StudioButton';
 import { RootStackParamList } from '../../App';
@@ -49,8 +50,20 @@ const ProjectVideoStage: React.FC<{
   isPlaying: boolean;
   playbackRate: number;
   seekMs: number | null;
-  overlayText?: string;
-}> = ({ uri, isPlaying, playbackRate, seekMs, overlayText }) => {
+  lyrics: LrcLine[];
+  lyricsPositionMs: number;
+  offsetMs: number;
+  onChangeOffset: (ms: number) => void;
+}> = ({
+  uri,
+  isPlaying,
+  playbackRate,
+  seekMs,
+  lyrics,
+  lyricsPositionMs,
+  offsetMs,
+  onChangeOffset,
+}) => {
   const { colors } = useTheme();
   const player = useVideoPlayer(uri, (p) => {
     p.muted = true;
@@ -83,11 +96,12 @@ const ProjectVideoStage: React.FC<{
         contentFit="contain"
         nativeControls={false}
       />
-      {overlayText ? (
-        <View style={styles.videoOverlay} pointerEvents="none">
-          <Text style={styles.videoOverlayText}>{overlayText}</Text>
-        </View>
-      ) : null}
+      <VideoLyricsOverlay
+        lyrics={lyrics}
+        positionMs={lyricsPositionMs}
+        offsetMs={offsetMs}
+        onChangeOffset={onChangeOffset}
+      />
     </View>
   );
 };
@@ -266,14 +280,6 @@ export const PlayerScreen: React.FC = () => {
   }
 
   const lyricPositionMs = positionMs + (project.mixer.lyricsOffsetMs ?? 0);
-  let activeLyricText = '';
-  for (const line of project.lyrics) {
-    if (lyricPositionMs >= line.startTimeMs) {
-      activeLyricText = line.text;
-    } else {
-      break;
-    }
-  }
 
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.container, { backgroundColor: colors.background }]}>
@@ -284,7 +290,10 @@ export const PlayerScreen: React.FC = () => {
             isPlaying={isPlaying}
             playbackRate={project.mixer.playbackRate}
             seekMs={videoSeekTriggerMs}
-            overlayText={activeLyricText}
+            lyrics={project.lyrics}
+            lyricsPositionMs={lyricPositionMs}
+            offsetMs={project.mixer.lyricsOffsetMs ?? 0}
+            onChangeOffset={(v) => handleMixerChange({ ...project.mixer, lyricsOffsetMs: v })}
           />
         ) : (
           <AudioVisualizer
@@ -294,13 +303,15 @@ export const PlayerScreen: React.FC = () => {
           />
         )}
 
-        <LyricsPrompter
-          lyrics={project.lyrics}
-          currentPositionMs={positionMs + (project.mixer.lyricsOffsetMs ?? 0)}
-          onSeekToMs={(ms) => handleSeekToMs(ms - (project.mixer.lyricsOffsetMs ?? 0))}
-          offsetMs={project.mixer.lyricsOffsetMs ?? 0}
-          onChangeOffset={(v) => handleMixerChange({ ...project.mixer, lyricsOffsetMs: v })}
-        />
+        {project.mediaKind === 'video' ? null : (
+          <LyricsPrompter
+            lyrics={project.lyrics}
+            currentPositionMs={positionMs + (project.mixer.lyricsOffsetMs ?? 0)}
+            onSeekToMs={(ms) => handleSeekToMs(ms - (project.mixer.lyricsOffsetMs ?? 0))}
+            offsetMs={project.mixer.lyricsOffsetMs ?? 0}
+            onChangeOffset={(v) => handleMixerChange({ ...project.mixer, lyricsOffsetMs: v })}
+          />
+        )}
 
         <View
           style={[
@@ -369,31 +380,13 @@ const styles = StyleSheet.create({
   centerBox: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: { flex: 1, padding: 12, gap: 10 },
   videoWrapper: {
-    height: 155,
+    flex: 1,
     borderRadius: 16,
     borderWidth: 1,
     overflow: 'hidden',
     backgroundColor: '#000000',
   },
   video: { width: '100%', height: '100%' },
-  videoOverlay: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    backgroundColor: 'rgba(0,0,0,0.45)',
-  },
-  videoOverlayText: {
-    color: '#FFFFFF',
-    fontSize: 17,
-    fontWeight: '800',
-    textAlign: 'center',
-    textShadowColor: 'rgba(0,0,0,0.9)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 3,
-  },
   transportCard: {
     paddingHorizontal: 12,
     paddingVertical: 8,
