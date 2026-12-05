@@ -18,6 +18,7 @@
     "expo-document-picker": "*",
     "expo-file-system": "*",
     "expo-localization": "*",
+    "expo-screen-orientation": "*",
     "expo-secure-store": "*",
     "expo-sharing": "*",
     "expo-video": "*",
