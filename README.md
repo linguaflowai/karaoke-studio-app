@@ -15,9 +15,8 @@
 
 ## ✨ Hauptfunktionen
 
-### 1. Hybride Gesangstrennung
-- **Sofort-Modus (100 % Lokal & Offline):** Entfernt mittig gemischten Lead-Gesang über lokale **FFmpeg-Phasenauslöschung** (Center-Channel-Cancellation mit Bass-Erhalt) direkt auf dem Gerät – ganz ohne API-Key.
-- **Studio-Modus (Optional via BYOK):** Bindet die **Replicate / Demucs API** mit dem eigenen Key des Nutzers an, um echte getrennte `vocals`- und `instrumental`-Stems zu erzeugen.
+### 1. Lokaler Modus (kostenlos)
+- Der Originalton wird direkt auf dem Gerät genutzt. Es ist kein Account und kein kostenpflichtiger Dienst nötig. Eine automatische Gesangsentfernung ist derzeit **nicht** enthalten.
 
 ### 2. KI-Songtext & Echtzeit-Zeitstempel (Gemini 3.1 / 3.5)
 - Extrahiert eine kompakte Mono-Audiospur (`32 kbps`) und sendet sie direkt an die **Google Gemini API** (mit selbstheilender Modell-Fallback-Kette für `gemini-3.5` und `gemini-3.1`).
@@ -71,7 +70,7 @@ karaoke-studio-app/
     │   ├── audio/
     │   │   ├── mediaImporter.ts     # Lokaler Dateidialog & Dauer-Analyse
     │   │   ├── ffmpegProcessor.ts   # Lokale Gesangstrennung & MP4-Export
-    │   │   └── stemApiService.ts    # Replicate / Demucs BYOK Integration
+    │   │   └── stemApiService.ts    # (ungenutzt) frühere Replicate-Anbindung
     │   └── ai/
     │       ├── aiClient.ts          # Gemini 3.1/3.5 Client mit Selbstheilung
     │       ├── geminiLyrics.ts      # KI-Transkription & LRC-Generierung
