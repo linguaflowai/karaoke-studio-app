@@ -19,12 +19,11 @@ import {
   SeparationMode,
 } from '../types/karaoke';
 import { getProjectDirectory, saveProject } from '../storage/projectRepository';
-import { getGeminiApiKey, getReplicateApiKey } from '../storage/secureKeys';
+import { getGeminiApiKey } from '../storage/secureKeys';
 import {
   extractCompressedAudioForAi,
   separateVocalsLocally,
 } from '../services/audio/ffmpegProcessor';
-import { separateVocalsWithReplicate } from '../services/audio/stemApiService';
 import { generateSyncedLyricsWithGemini } from '../services/ai/geminiLyrics';
 import { useTheme } from '../theme/ThemeContext';
 import { useI18n } from '../i18n/I18nContext';
@@ -41,7 +40,8 @@ export const StudioSetupScreen: React.FC = () => {
   const { colors } = useTheme();
   const { t, locale } = useI18n();
 
-  const [mode, setMode] = useState<SeparationMode>('local_ffmpeg');
+  // Es gibt nur noch den lokalen Modus (kein kostenpflichtiger Cloud-Dienst).
+  const mode: SeparationMode = 'local_ffmpeg';
   const [enableAiLyrics, setEnableAiLyrics] = useState<boolean>(true);
   const [step, setStep] = useState<ProcessingStep>('idle');
 
@@ -63,7 +63,6 @@ export const StudioSetupScreen: React.FC = () => {
   const handleStartProcessing = async () => {
     try {
       const geminiKey = enableAiLyrics ? await getGeminiApiKey() : null;
-      const replicateKey = mode === 'cloud_demucs' ? await getReplicateApiKey() : null;
 
       if (enableAiLyrics && !geminiKey) {
         Alert.alert(t.appName, t.missingGeminiKeyWarn, [
@@ -73,18 +72,10 @@ export const StudioSetupScreen: React.FC = () => {
         return;
       }
 
-      if (mode === 'cloud_demucs' && !replicateKey) {
-        Alert.alert(t.appName, t.missingReplicateKeyWarn, [
-          { text: t.cancel, style: 'cancel' },
-          { text: t.settingsBtn, onPress: () => navigation.navigate('Settings') },
-        ]);
-        return;
-      }
-
       const projectDir = await getProjectDirectory(imported.projectId);
       let compressedAudioUri: string | null = null;
 
-      if (enableAiLyrics || mode === 'cloud_demucs') {
+      if (enableAiLyrics) {
         setStep('extracting_for_ai');
         compressedAudioUri = await extractCompressedAudioForAi(
           imported.originalUri,
@@ -97,24 +88,13 @@ export const StudioSetupScreen: React.FC = () => {
       let vocalsUri = '';
       let hasIsolatedVocals = false;
 
-      if (mode === 'cloud_demucs' && replicateKey && compressedAudioUri) {
-        const stems = await separateVocalsWithReplicate(
-          compressedAudioUri,
-          projectDir,
-          replicateKey
-        );
-        instrumentalUri = stems.instrumentalUri;
-        vocalsUri = stems.vocalsUri;
-        hasIsolatedVocals = true;
-      } else {
-        const localStems = await separateVocalsLocally(
-          imported.originalUri,
-          projectDir
-        );
-        instrumentalUri = localStems.instrumentalUri;
-        vocalsUri = localStems.referenceAudioUri;
-        hasIsolatedVocals = false;
-      }
+      const localStems = await separateVocalsLocally(
+        imported.originalUri,
+        projectDir
+      );
+      instrumentalUri = localStems.instrumentalUri;
+      vocalsUri = localStems.referenceAudioUri;
+      hasIsolatedVocals = false;
 
       let lyrics: LrcLine[] = [];
       let detectedLanguage: string = locale;
@@ -174,17 +154,14 @@ export const StudioSetupScreen: React.FC = () => {
           {t.separationModeLabel}
         </Text>
 
-        {/* Modus A: 100 % Lokal */}
-        <TouchableOpacity
-          disabled={isProcessing}
-          onPress={() => setMode('local_ffmpeg')}
+        {/* Lokaler Modus (einziger Modus, kein Cloud-Dienst) */}
+        <View
           style={[
             styles.optionCard,
             {
               backgroundColor: colors.surface,
-              borderColor:
-                mode === 'local_ffmpeg' ? colors.accent : colors.border,
-              borderWidth: mode === 'local_ffmpeg' ? 2 : 1,
+              borderColor: colors.accent,
+              borderWidth: 2,
             },
           ]}
         >
@@ -194,29 +171,7 @@ export const StudioSetupScreen: React.FC = () => {
           <Text style={[styles.optionDesc, { color: colors.textSecondary }]}>
             {t.modeLocalDesc}
           </Text>
-        </TouchableOpacity>
-
-        {/* Modus B: Cloud Demucs BYOK */}
-        <TouchableOpacity
-          disabled={isProcessing}
-          onPress={() => setMode('cloud_demucs')}
-          style={[
-            styles.optionCard,
-            {
-              backgroundColor: colors.surface,
-              borderColor:
-                mode === 'cloud_demucs' ? colors.accent : colors.border,
-              borderWidth: mode === 'cloud_demucs' ? 2 : 1,
-            },
-          ]}
-        >
-          <Text style={[styles.optionTitle, { color: colors.textPrimary }]}>
-            🎛 {t.modeCloudTitle}
-          </Text>
-          <Text style={[styles.optionDesc, { color: colors.textSecondary }]}>
-            {t.modeCloudDesc}
-          </Text>
-        </TouchableOpacity>
+        </View>
 
         {/* KI-Songtext & Zeitstempel Schalter */}
         <View

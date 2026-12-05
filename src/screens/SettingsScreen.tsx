@@ -12,13 +12,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   deleteGeminiApiKey,
-  deleteReplicateApiKey,
   loadAllApiKeys,
   saveGeminiApiKey,
-  saveReplicateApiKey,
 } from '../storage/secureKeys';
 import { testGeminiApiKey } from '../services/ai/geminiLyrics';
-import { testReplicateApiKey } from '../services/audio/stemApiService';
 import { useTheme } from '../theme/ThemeContext';
 import { useI18n } from '../i18n/I18nContext';
 import { LanguagePreference, ThemePreference } from '../types/karaoke';
@@ -30,15 +27,12 @@ export const SettingsScreen: React.FC = () => {
   const { t, preference: langPref, setPreference: setLangPref } = useI18n();
 
   const [geminiInput, setGeminiInput] = useState('');
-  const [replicateInput, setReplicateInput] = useState('');
   const [testingGemini, setTestingGemini] = useState(false);
-  const [testingReplicate, setTestingReplicate] = useState(false);
   const [themeEditorVisible, setThemeEditorVisible] = useState(false);
 
   useEffect(() => {
-    loadAllApiKeys().then(({ geminiApiKey, replicateApiKey }) => {
+    loadAllApiKeys().then(({ geminiApiKey }) => {
       if (geminiApiKey) setGeminiInput(geminiApiKey);
-      if (replicateApiKey) setReplicateInput(replicateApiKey);
     });
   }, []);
 
@@ -57,24 +51,6 @@ export const SettingsScreen: React.FC = () => {
     setTestingGemini(true);
     const ok = await testGeminiApiKey(geminiInput);
     setTestingGemini(false);
-    Alert.alert(t.appName, ok ? t.testSuccessMsg : t.testFailedMsg);
-  };
-
-  const handleSaveReplicate = async () => {
-    await saveReplicateApiKey(replicateInput);
-    Alert.alert(t.appName, replicateInput.trim() ? t.keySavedMsg : t.keyDeletedMsg);
-  };
-
-  const handleDeleteReplicate = async () => {
-    await deleteReplicateApiKey();
-    setReplicateInput('');
-    Alert.alert(t.appName, t.keyDeletedMsg);
-  };
-
-  const handleTestReplicate = async () => {
-    setTestingReplicate(true);
-    const ok = await testReplicateApiKey(replicateInput);
-    setTestingReplicate(false);
     Alert.alert(t.appName, ok ? t.testSuccessMsg : t.testFailedMsg);
   };
 
@@ -140,52 +116,6 @@ export const SettingsScreen: React.FC = () => {
               variant="danger"
               label="🗑"
               onPress={handleDeleteGemini}
-            />
-          </View>
-        </View>
-
-        <View
-          style={[
-            styles.card,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          <Text style={[styles.label, { color: colors.textPrimary }]}>
-            {t.replicateKeyLabel}
-          </Text>
-          <TextInput
-            value={replicateInput}
-            onChangeText={setReplicateInput}
-            placeholder="r8_..."
-            placeholderTextColor={colors.textMuted}
-            secureTextEntry
-            autoCapitalize="none"
-            style={[
-              styles.input,
-              {
-                color: colors.textPrimary,
-                borderColor: colors.border,
-                backgroundColor: colors.background,
-              },
-            ]}
-          />
-          <View style={styles.btnRow}>
-            <StudioButton
-              label={t.save}
-              onPress={handleSaveReplicate}
-              style={{ flex: 1 }}
-            />
-            <StudioButton
-              variant="secondary"
-              label={t.testConnectionBtn}
-              loading={testingReplicate}
-              onPress={handleTestReplicate}
-              style={{ flex: 1.3 }}
-            />
-            <StudioButton
-              variant="danger"
-              label="🗑"
-              onPress={handleDeleteReplicate}
             />
           </View>
         </View>
