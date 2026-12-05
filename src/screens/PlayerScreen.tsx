@@ -28,7 +28,7 @@ import {
   getProjectDirectory,
   saveProject,
 } from '../storage/projectRepository';
-import { exportKaraokeMp4 } from '../services/audio/ffmpegProcessor';
+import { exportBurnedVideo } from '../services/video/karaokeVideoExport';
 import { useTheme } from '../theme/ThemeContext';
 import { useI18n } from '../i18n/I18nContext';
 import { AudioVisualizer } from '../components/AudioVisualizer';
@@ -178,10 +178,16 @@ export const PlayerScreen: React.FC = () => {
 
   const [project, setProject] = useState<KaraokeProject | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  // Spiegel von isPlaying fuer den Timer (der sonst einen alten Wert sehen wuerde)
+  const isPlayingRef = useRef(false);
+  useEffect(() => {
+    isPlayingRef.current = isPlaying;
+  }, [isPlaying]);
   const [positionMs, setPositionMs] = useState(0);
   const [durationMs, setDurationMs] = useState(1);
   const [videoSeekTriggerMs, setVideoSeekTriggerMs] = useState<number | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [exportProgress, setExportProgress] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
 
   // Vollbild: Querformat erzwingen, Kopfzeile ausblenden; beim Verlassen zurueck auf Hochformat
@@ -251,8 +257,17 @@ export const PlayerScreen: React.FC = () => {
             if (durMs > 0) {
               setDurationMs(durMs);
             }
-            if (!instrumentalPlayerRef.current.playing && curMs >= durMs - 150 && durMs > 0) {
+            // Ende erreicht: anhalten und zurueck an den Anfang springen
+            if (durMs > 0 && curMs >= durMs - 150 && isPlayingRef.current) {
+              isPlayingRef.current = false;
               setIsPlaying(false);
+              instrumentalPlayerRef.current.pause();
+              vocalPlayerRef.current?.pause();
+              instrumentalPlayerRef.current.seekTo(0);
+              vocalPlayerRef.current?.seekTo(0);
+              setPositionMs(0);
+              // winziger Zufallswert, damit auch ein erneutes Springen auf 0 erkannt wird
+              setVideoSeekTriggerMs(Math.random() * 0.5);
             }
           }, 120);
         }
@@ -320,16 +335,14 @@ export const PlayerScreen: React.FC = () => {
     setExporting(true);
     try {
       const projectDir = await getProjectDirectory(project.id);
-      const exportedUri = await exportKaraokeMp4({
+      setExportProgress(0);
+      const exportedUri = await exportBurnedVideo({
         projectDir,
-        mediaKind: project.mediaKind,
         originalUri: project.tracks.originalUri,
-        instrumentalUri: project.tracks.instrumentalUri,
-        vocalsUri: project.tracks.vocalsUri,
-        instrumentalVolume: project.mixer.instrumentalVolume,
-        vocalAssistVolume: project.mixer.vocalAssistVolume,
         lyrics: project.lyrics,
-        durationMs,
+        lyricsOffsetMs: project.mixer.lyricsOffsetMs ?? 0,
+        highlightColor: colors.lyricActive,
+        onProgress: setExportProgress,
       });
 
       const canShare = await Sharing.isAvailableAsync();
@@ -477,13 +490,15 @@ export const PlayerScreen: React.FC = () => {
             }
             style={{ flex: 1 }}
           />
-          <StudioButton
-            icon="🎬"
-            label={exporting ? t.stepExporting : t.exportVideoBtn}
-            loading={exporting}
-            onPress={handleExportVideo}
-            style={{ flex: 1 }}
-          />
+          {project.mediaKind === 'video' ? (
+            <StudioButton
+              icon="🎬"
+              label={exporting ? `${exportProgress} %` : t.exportVideoBtn}
+              loading={exporting}
+              onPress={handleExportVideo}
+              style={{ flex: 1 }}
+            />
+          ) : null}
         </View>
       </View>
     </SafeAreaView>
