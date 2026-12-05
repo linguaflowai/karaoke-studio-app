@@ -363,7 +363,10 @@ export const PlayerScreen: React.FC = () => {
 
   if (fullscreen && project.mediaKind === 'video') {
     return (
-      <View style={styles.fullscreenRoot}>
+      <SafeAreaView
+        edges={['top', 'bottom', 'left', 'right']}
+        style={styles.fullscreenRoot}
+      >
         <StatusBar hidden />
         <ProjectVideoStage
           uri={project.tracks.originalUri}
@@ -382,7 +385,7 @@ export const PlayerScreen: React.FC = () => {
           durationMs={durationMs}
           onSeek={handleSeekToMs}
         />
-      </View>
+      </SafeAreaView>
     );
   }
 

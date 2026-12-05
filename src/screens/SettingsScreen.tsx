@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Linking,
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -18,7 +19,8 @@ import {
 import { testGeminiApiKey } from '../services/ai/geminiLyrics';
 import { useTheme } from '../theme/ThemeContext';
 import { useI18n } from '../i18n/I18nContext';
-import { LanguagePreference, ThemePreference } from '../types/karaoke';
+import { ThemePreference } from '../types/karaoke';
+import { flagFor, languageInfo } from '../i18n/languages';
 import { StudioButton } from '../components/StudioButton';
 import { ThemeEditorModal } from '../components/ThemeEditorModal';
 
@@ -29,6 +31,7 @@ export const SettingsScreen: React.FC = () => {
   const [geminiInput, setGeminiInput] = useState('');
   const [testingGemini, setTestingGemini] = useState(false);
   const [themeEditorVisible, setThemeEditorVisible] = useState(false);
+  const [langModalVisible, setLangModalVisible] = useState(false);
 
   useEffect(() => {
     loadAllApiKeys().then(({ geminiApiKey }) => {
@@ -61,11 +64,15 @@ export const SettingsScreen: React.FC = () => {
     { key: 'custom', label: t.themeCustom },
   ];
 
-  const langOptions: { key: LanguagePreference; label: string }[] = [
+  const langOptions: { key: string; label: string }[] = [
     { key: 'system', label: t.langSystem },
-    { key: 'de', label: t.langDe },
-    { key: 'en', label: t.langEn },
+    ...Object.keys(languageInfo).map((code) => ({
+      key: code,
+      label: `${flagFor(code)}  ${languageInfo[code].native}`,
+    })),
   ];
+  const currentLangLabel =
+    langOptions.find((o) => o.key === langPref)?.label ?? t.langSystem;
     return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -177,34 +184,75 @@ export const SettingsScreen: React.FC = () => {
             { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >
-          <View style={styles.chipGrid}>
-            {langOptions.map((opt) => {
-              const active = langPref === opt.key;
-              return (
+          <TouchableOpacity
+            onPress={() => setLangModalVisible(true)}
+            style={[
+              styles.langRow,
+              { backgroundColor: colors.background, borderColor: colors.border },
+            ]}
+          >
+            <Text style={{ color: colors.textPrimary, fontWeight: '700', fontSize: 15 }}>
+              {currentLangLabel}
+            </Text>
+            <Text style={{ color: colors.textSecondary, fontSize: 14 }}>▾</Text>
+          </TouchableOpacity>
+
+          <Modal
+            visible={langModalVisible}
+            transparent
+            animationType="fade"
+            statusBarTranslucent
+            onRequestClose={() => setLangModalVisible(false)}
+          >
+            <View style={styles.modalBackdrop}>
+              <View
+                style={[
+                  styles.modalCard,
+                  { backgroundColor: colors.surface, borderColor: colors.border },
+                ]}
+              >
+                <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>
+                  🌐 {t.languageSection}
+                </Text>
+                <ScrollView>
+                  {langOptions.map((opt) => {
+                    const active = langPref === opt.key;
+                    return (
+                      <TouchableOpacity
+                        key={opt.key}
+                        onPress={() => {
+                          setLangPref(opt.key);
+                          setLangModalVisible(false);
+                        }}
+                        style={[
+                          styles.langItem,
+                          { backgroundColor: active ? colors.accent : 'transparent' },
+                        ]}
+                      >
+                        <Text
+                          style={{
+                            color: active ? colors.accentText : colors.textPrimary,
+                            fontWeight: active ? '800' : '600',
+                            fontSize: 16,
+                          }}
+                        >
+                          {opt.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>
                 <TouchableOpacity
-                  key={opt.key}
-                  onPress={() => setLangPref(opt.key)}
-                  style={[
-                    styles.choiceChip,
-                    {
-                      backgroundColor: active ? colors.accent : colors.background,
-                      borderColor: colors.border,
-                    },
-                  ]}
+                  onPress={() => setLangModalVisible(false)}
+                  style={styles.modalClose}
                 >
-                  <Text
-                    style={{
-                      color: active ? colors.accentText : colors.textPrimary,
-                      fontWeight: '700',
-                      fontSize: 13,
-                    }}
-                  >
-                    {opt.label}
+                  <Text style={{ color: colors.accent, fontWeight: '800', fontSize: 15 }}>
+                    {t.cancel}
                   </Text>
                 </TouchableOpacity>
-              );
-            })}
-          </View>
+              </View>
+            </View>
+          </Modal>
         </View>
 
         {/* Rechtliches & Datenschutz */}
@@ -271,5 +319,29 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
   },
+  langRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  modalCard: {
+    maxHeight: '80%',
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 14,
+  },
+  modalTitle: { fontSize: 17, fontWeight: '800', marginBottom: 10 },
+  langItem: { paddingHorizontal: 12, paddingVertical: 12, borderRadius: 10 },
+  modalClose: { alignSelf: 'flex-end', paddingHorizontal: 8, paddingTop: 12, paddingBottom: 2 },
   disclaimer: { fontSize: 13, lineHeight: 19 },
 });
