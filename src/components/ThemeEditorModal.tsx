@@ -135,11 +135,10 @@ export const ThemeEditorModal: React.FC<ThemeEditorModalProps> = ({ visible, onC
           <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>
             🎨 {t.themeEditorTitle}
           </Text>
-          <TouchableOpacity onPress={handleSave} style={styles.headerBtn}>
-            <Text style={[styles.headerBtnText, { color: colors.accent, fontWeight: '700' }]}>
-              ✓ {t.save}
-            </Text>
-          </TouchableOpacity>
+          {/* unsichtbarer Platzhalter, damit der Titel mittig bleibt (Speichern liegt unten) */}
+          <View style={styles.headerBtn} pointerEvents="none">
+            <Text style={[styles.headerBtnText, { opacity: 0 }]}>✕ {t.cancel}</Text>
+          </View>
         </View>
 
         <ScrollView contentContainerStyle={styles.scrollContent}>
