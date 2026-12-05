@@ -49,7 +49,8 @@ const ProjectVideoStage: React.FC<{
   isPlaying: boolean;
   playbackRate: number;
   seekMs: number | null;
-}> = ({ uri, isPlaying, playbackRate, seekMs }) => {
+  overlayText?: string;
+}> = ({ uri, isPlaying, playbackRate, seekMs, overlayText }) => {
   const { colors } = useTheme();
   const player = useVideoPlayer(uri, (p) => {
     p.muted = true;
@@ -82,6 +83,11 @@ const ProjectVideoStage: React.FC<{
         contentFit="contain"
         nativeControls={false}
       />
+      {overlayText ? (
+        <View style={styles.videoOverlay} pointerEvents="none">
+          <Text style={styles.videoOverlayText}>{overlayText}</Text>
+        </View>
+      ) : null}
     </View>
   );
 };
@@ -259,6 +265,16 @@ export const PlayerScreen: React.FC = () => {
     );
   }
 
+  const lyricPositionMs = positionMs + (project.mixer.lyricsOffsetMs ?? 0);
+  let activeLyricText = '';
+  for (const line of project.lyrics) {
+    if (lyricPositionMs >= line.startTimeMs) {
+      activeLyricText = line.text;
+    } else {
+      break;
+    }
+  }
+
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.content}>
@@ -268,6 +284,7 @@ export const PlayerScreen: React.FC = () => {
             isPlaying={isPlaying}
             playbackRate={project.mixer.playbackRate}
             seekMs={videoSeekTriggerMs}
+            overlayText={activeLyricText}
           />
         ) : (
           <AudioVisualizer
@@ -359,6 +376,24 @@ const styles = StyleSheet.create({
     backgroundColor: '#000000',
   },
   video: { width: '100%', height: '100%' },
+  videoOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+  },
+  videoOverlayText: {
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '800',
+    textAlign: 'center',
+    textShadowColor: 'rgba(0,0,0,0.9)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
+  },
   transportCard: {
     paddingHorizontal: 12,
     paddingVertical: 8,
