@@ -19,9 +19,12 @@ interface KaraokeExportNative {
 const loadNative = (): KaraokeExportNative => {
   try {
     return requireNativeModule<KaraokeExportNative>('KaraokeExport');
-  } catch {
+  } catch (e) {
+    const detail = e instanceof Error ? e.message : String(e);
     throw new Error(
-      'Der Video-Export ist in dieser App-Version nicht enthalten. Bitte die neueste APK installieren.'
+      'Das Video-Export-Modul ist in dieser App nicht eingebunden. ' +
+        'Pruefe, ob der Ordner modules/karaoke-export im Repository liegt, und baue die APK neu. ' +
+        `(Details: ${detail.slice(0, 160)})`
     );
   }
 };
