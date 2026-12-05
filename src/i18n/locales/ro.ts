@@ -17,6 +17,8 @@ export const ro: Partial<TranslationStrings> = {
   rename: "Redenumește",
   setupTitle: "Pregătirea studioului",
   separationModeLabel: "Alege separarea vocală",
+  modePhaseTitle: "Mod Karaoke (reducere voce)",
+  modePhaseDesc: "Separă vocea de instrumental direct pe dispozitivul tău (metoda mid/side, basul este păstrat). Gratuit, fără cont. Rezultatele depind de melodie; înregistrările mono nu pot fi separate.",
   modeLocalTitle: "Mod local (audio original)",
   modeLocalDesc: "Folosește sunetul original neschimbat; vocea nu este eliminată. Fără cont, fără cheie API pentru acest mod și fără costuri.",
   generateLyricsSwitch: "Versuri și marcaje temporale AI (Gemini)",

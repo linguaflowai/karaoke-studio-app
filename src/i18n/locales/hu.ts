@@ -17,6 +17,8 @@ export const hu: Partial<TranslationStrings> = {
   rename: "Átnevezés",
   setupTitle: "Stúdió előkészítése",
   separationModeLabel: "Válassz vokálelválasztást",
+  modePhaseTitle: "Karaoke mód (ének csökkentése)",
+  modePhaseDesc: "Közvetlenül a készülékeden választja szét az éneket és a kíséretet (mid/side módszer, a basszus megmarad). Ingyenes, fiók nem szükséges. Az eredmény a daltól függ; a monó felvételeket nem lehet szétválasztani.",
   modeLocalTitle: "Helyi mód (eredeti hang)",
   modeLocalDesc: "Az eredeti hangot használja változatlanul, az énekhang nem kerül eltávolításra. Ehhez a módhoz nem szükséges fiók vagy API kulcs, és ingyenes.",
   generateLyricsSwitch: "AI dalszöveg és időbélyegek (Gemini)",

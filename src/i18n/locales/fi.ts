@@ -17,6 +17,8 @@ export const fi: Partial<TranslationStrings> = {
   rename: "Nimeä uudelleen",
   setupTitle: "Studiovalmistelu",
   separationModeLabel: "Valitse laulun erotus",
+  modePhaseTitle: "Karaoketila (vaimenna laulu)",
+  modePhaseDesc: "Erottaa laulun ja taustan suoraan laitteellasi (mid/side-menetelmä, basso säilyy). Ilmainen, ei vaadi tiliä. Tulokset riippuvat kappaleesta; monoäänityksiä ei voi erottaa.",
   modeLocalTitle: "Paikallinen tila (alkuperäinen ääni)",
   modeLocalDesc: "Käyttää alkuperäistä ääntä sellaisenaan; laulua ei poisteta. Ei vaadi tiliä tai API-avainta, eikä siitä koidu kuluja.",
   generateLyricsSwitch: "Tekoälylyriikat ja -ajastukset (Gemini)",

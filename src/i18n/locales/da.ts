@@ -17,6 +17,8 @@ export const da: Partial<TranslationStrings> = {
   rename: "Omdøb",
   setupTitle: "Klargøring af studie",
   separationModeLabel: "Vælg vokalseparering",
+  modePhaseTitle: "Karaoketilstand (reducer vokal)",
+  modePhaseDesc: "Adskiller vokal og instrumental direkte på din enhed (mid/side-metode, bas bevares). Gratis, ingen konto påkrævet. Resultaterne afhænger af sangen; monoptagelser kan ikke adskilles.",
   modeLocalTitle: "Lokal tilstand (original lyd)",
   modeLocalDesc: "Bruger den originale lyd uændret; vokaler fjernes ikke. Ingen konto, ingen API-nøgle og ingen omkostninger forbundet med denne tilstand.",
   generateLyricsSwitch: "AI-tekster og tidsstempler (Gemini)",

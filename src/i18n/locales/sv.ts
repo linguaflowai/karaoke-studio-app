@@ -17,6 +17,8 @@ export const sv: Partial<TranslationStrings> = {
   rename: "Byt namn",
   setupTitle: "Studioförberedelse",
   separationModeLabel: "Välj vokalseparering",
+  modePhaseTitle: "Karaokeläge (dämpa sång)",
+  modePhaseDesc: "Separerar sång och instrumentalmusik direkt på din enhet (mid/side-metod, basen behålls). Gratis, inget konto krävs. Resultatet beror på låten; monoinspelningar kan inte separeras.",
   modeLocalTitle: "Lokalt läge (originalljud)",
   modeLocalDesc: "Använder originalljudet oförändrat; sången tas inte bort. Inget konto eller API-nyckel krävs för detta läge, och det är kostnadsfritt.",
   generateLyricsSwitch: "AI-låttext och tidsstämplar (Gemini)",

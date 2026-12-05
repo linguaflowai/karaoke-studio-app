@@ -17,6 +17,8 @@ export const no: Partial<TranslationStrings> = {
   rename: "Gi nytt navn",
   setupTitle: "Klargjøring av studio",
   separationModeLabel: "Velg vokalseparasjon",
+  modePhaseTitle: "Karaokemodus (reduser vokal)",
+  modePhaseDesc: "Skiller vokal og instrumental direkte på enheten din (mid/side-metode, bass beholdes). Gratis, ingen konto. Resultatene avhenger av sangen; monoopptak kan ikke separeres.",
   modeLocalTitle: "Lokal modus (original lyd)",
   modeLocalDesc: "Bruker originallyden uendret; vokal fjernes ikke. Ingen konto, ingen API-nøkkel og ingen kostnad for denne modusen.",
   generateLyricsSwitch: "KI-tekster og tidsstempler (Gemini)",
