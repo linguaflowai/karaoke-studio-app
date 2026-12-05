@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Modal,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -9,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { CustomThemeConfig } from '../types/karaoke';
 import { buildCustomThemeColors, THEME_PRESETS } from '../theme/colors';
 import { useTheme } from '../theme/ThemeContext';
@@ -114,8 +114,18 @@ export const ThemeEditorModal: React.FC<ThemeEditorModalProps> = ({ visible, onC
     </View>
   );
     return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      onRequestClose={onClose}
+      statusBarTranslucent
+      navigationBarTranslucent
+    >
+      <SafeAreaProvider>
+      <SafeAreaView
+        edges={['top', 'bottom', 'left', 'right']}
+        style={[styles.container, { backgroundColor: colors.background }]}
+      >
         <View style={[styles.header, { borderBottomColor: colors.border }]}>
           <TouchableOpacity onPress={onClose} style={styles.headerBtn}>
             <Text style={[styles.headerBtnText, { color: colors.textSecondary }]}>
@@ -229,13 +239,27 @@ export const ThemeEditorModal: React.FC<ThemeEditorModalProps> = ({ visible, onC
           {renderColorSection(t.themeColorAccent, 'accent', draft.accent)}
           {renderColorSection(t.themeColorLyric, 'lyricActive', draft.lyricActive)}
         </ScrollView>
+
+        <View style={[styles.footer, { borderTopColor: colors.border, backgroundColor: colors.background }]}>
+          <TouchableOpacity
+            onPress={handleSave}
+            style={[styles.saveBtn, { backgroundColor: colors.accent }]}
+          >
+            <Text style={{ color: colors.accentText, fontSize: 16, fontWeight: '800' }}>
+              ✓ {t.save}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </SafeAreaView>
+      </SafeAreaProvider>
     </Modal>
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  footer: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10, borderTopWidth: 1 },
+  saveBtn: { paddingVertical: 14, borderRadius: 12, alignItems: 'center' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
