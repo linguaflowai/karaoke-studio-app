@@ -40,6 +40,8 @@ export interface MixerSettings {
   vocalAssistVolume: number;
   /** Abspielgeschwindigkeit (0.8 bis 1.2, Standard: 1.0) */
   playbackRate: number;
+  /** Versatz der Lyrics in ms (positiv = Text frueher anzeigen). Optional fuer aeltere Projekte. */
+  lyricsOffsetMs?: number;
 }
 
 export interface KaraokeProject {
