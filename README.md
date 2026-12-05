@@ -116,8 +116,8 @@ Der Workflow `.github/workflows/android-apk.yml` ist bewusst auf **manuellen Sta
 
 ## 📄 Rechtliches & Datenschutz
 
-- [Datenschutzerklärung (Deutsch)](https://github.io)
-- [Privacy Policy (English)](https://github.io)
-- [Impressum (Deutsch)](https://github.io)
-- [Imprint / Legal Notice (English)](https://github.io)
+- [Datenschutzerklärung (Deutsch)](https://github.com/linguaflowai/linguaflow-recht/blob/main/Karaoke-Studio-App/privacy-de.md)
+- [Privacy Policy (English)](https://github.com/linguaflowai/linguaflow-recht/blob/main/Karaoke-Studio-App/privacy-en.md)
+- [Impressum (Deutsch)](https://github.com/linguaflowai/linguaflow-recht/blob/main/Karaoke-Studio-App/imprint-de.md)
+- [Imprint / Legal Notice (English)](https://github.com/linguaflowai/linguaflow-recht/blob/main/Karaoke-Studio-App/imprint-en.md)
 - die Links sind noch in Arbeit.🤣
