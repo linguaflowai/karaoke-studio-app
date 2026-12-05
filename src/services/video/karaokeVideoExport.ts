@@ -1,33 +1,7 @@
-import { requireNativeModule } from 'expo';
 import * as FileSystem from 'expo-file-system/legacy';
 import { LrcLine } from '../../types/karaoke';
 import { buildCaptionCues } from './captionCues';
-
-interface KaraokeExportNative {
-  exportVideo(
-    inputUri: string,
-    outputUri: string,
-    cuesJson: string,
-    highlightColor: string
-  ): Promise<string>;
-  addListener(
-    eventName: 'onProgress',
-    listener: (event: { progress: number }) => void
-  ): { remove: () => void };
-}
-
-const loadNative = (): KaraokeExportNative => {
-  try {
-    return requireNativeModule<KaraokeExportNative>('KaraokeExport');
-  } catch (e) {
-    const detail = e instanceof Error ? e.message : String(e);
-    throw new Error(
-      'Das Video-Export-Modul ist in dieser App nicht eingebunden. ' +
-        'Pruefe, ob der Ordner modules/karaoke-export im Repository liegt, und baue die APK neu. ' +
-        `(Details: ${detail.slice(0, 160)})`
-    );
-  }
-};
+import { loadKaraokeExportNative } from './nativeModule';
 
 export interface ExportBurnedVideoOptions {
   projectDir: string;
@@ -35,6 +9,11 @@ export interface ExportBurnedVideoOptions {
   lyrics: LrcLine[];
   lyricsOffsetMs: number;
   highlightColor: string;
+  /** Mixer-Werte des Projekts (0 bis 1), damit der Ton exakt wie im Player klingt */
+  instrumentalVolume: number;
+  vocalAssistVolume: number;
+  /** Wie die Spuren des Projekts entstanden sind (bestimmt die Misch-Formel) */
+  stemMethod: 'midside' | 'mono' | 'phase' | 'copy';
   onProgress?: (percent: number) => void;
 }
 
@@ -42,7 +21,7 @@ export interface ExportBurnedVideoOptions {
 export const exportBurnedVideo = async (
   options: ExportBurnedVideoOptions
 ): Promise<string> => {
-  const native = loadNative();
+  const native = loadKaraokeExportNative();
   const { projectDir, originalUri, lyrics, lyricsOffsetMs, onProgress } = options;
 
   if (lyrics.length === 0) {
@@ -71,7 +50,13 @@ export const exportBurnedVideo = async (
     onProgress?.(Math.max(0, Math.min(100, Math.round(event.progress))));
   });
   try {
-    return await native.exportVideo(originalUri, outputUri, JSON.stringify(cues), color);
+    const optionsJson = JSON.stringify({
+      color,
+      instVol: Math.max(0, Math.min(1, options.instrumentalVolume)),
+      vocVol: Math.max(0, Math.min(1, options.vocalAssistVolume)),
+      stems: options.stemMethod,
+    });
+    return await native.exportVideo(originalUri, outputUri, JSON.stringify(cues), optionsJson);
   } finally {
     subscription.remove();
   }
