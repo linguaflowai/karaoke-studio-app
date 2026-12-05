@@ -8,9 +8,9 @@ interface AudioVisualizerProps {
   detectedLanguage?: string;
 }
 
-const BAR_COUNT = 16;
+const BAR_COUNT = 10;
 const INPUT_RANGE = Array.of(0, 1);
-const OUTPUT_RANGE = Array.of(10, 56);
+const OUTPUT_RANGE = Array.of(4, 24);
 
 export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
   isPlaying,
@@ -67,26 +67,12 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
         { backgroundColor: colors.surface, borderColor: colors.border },
       ]}
     >
-      <View style={styles.headerRow}>
-        <Text
-          numberOfLines={1}
-          style={[styles.title, { color: colors.textPrimary }]}
-        >
-          🎵 {songTitle}
-        </Text>
-        {detectedLanguage ? (
-          <View
-            style={[
-              styles.langBadge,
-              { backgroundColor: colors.surfaceElevated, borderColor: colors.border },
-            ]}
-          >
-            <Text style={[styles.langText, { color: colors.accent }]}>
-              {detectedLanguage.toUpperCase()}
-            </Text>
-          </View>
-        ) : null}
-      </View>
+      <Text
+        numberOfLines={1}
+        style={[styles.title, { color: colors.textPrimary }]}
+      >
+        🎵 {songTitle}
+      </Text>
 
       <View style={styles.barsRow}>
         {animValues.map((anim, idx) => {
@@ -111,32 +97,40 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
           );
         })}
       </View>
+
+      {detectedLanguage ? (
+        <View
+          style={[
+            styles.langBadge,
+            { backgroundColor: colors.surfaceElevated, borderColor: colors.border },
+          ]}
+        >
+          <Text style={[styles.langText, { color: colors.accent }]}>
+            {detectedLanguage.toUpperCase()}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    height: 118,
-    borderRadius: 16,
+    height: 48,
+    borderRadius: 14,
     borderWidth: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    justifyContent: 'space-between',
-  },
-  headerRow: {
+    paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: 10,
   },
   title: {
     flex: 1,
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
   },
   langBadge: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 6,
     borderWidth: 1,
@@ -146,14 +140,15 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   barsRow: {
-    height: 58,
+    height: 26,
+    width: 56,
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
-    gap: 4,
+    gap: 2,
   },
   bar: {
     flex: 1,
-    borderRadius: 4,
+    borderRadius: 2,
   },
 });

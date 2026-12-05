@@ -15,6 +15,9 @@ interface LyricsPrompterProps {
   lyrics: LrcLine[];
   currentPositionMs: number;
   onSeekToMs: (ms: number) => void;
+  /** Aktueller Lyrics-Versatz in ms (positiv = Text frueher) */
+  offsetMs?: number;
+  onChangeOffset?: (ms: number) => void;
 }
 
 type LineLayout = { y: number; h: number };
@@ -38,6 +41,8 @@ export const LyricsPrompter: React.FC<LyricsPrompterProps> = ({
   lyrics,
   currentPositionMs,
   onSeekToMs,
+  offsetMs = 0,
+  onChangeOffset,
 }) => {
   const { colors } = useTheme();
   const { t } = useI18n();
@@ -192,6 +197,31 @@ export const LyricsPrompter: React.FC<LyricsPrompterProps> = ({
           );
         })}
       </ScrollView>
+
+      {onChangeOffset ? (
+        <View
+          style={[
+            styles.syncBar,
+            { backgroundColor: colors.surfaceElevated, borderColor: colors.border },
+          ]}
+        >
+          <TouchableOpacity
+            hitSlop={8}
+            onPress={() => onChangeOffset(Math.max(-3000, offsetMs - 250))}
+          >
+            <Text style={[styles.syncBtn, { color: colors.textPrimary }]}>{'\u2212'}</Text>
+          </TouchableOpacity>
+          <Text style={[styles.syncValue, { color: colors.textSecondary }]}>
+            {`${offsetMs > 0 ? '+' : ''}${(offsetMs / 1000).toFixed(2)} s`}
+          </Text>
+          <TouchableOpacity
+            hitSlop={8}
+            onPress={() => onChangeOffset(Math.min(3000, offsetMs + 250))}
+          >
+            <Text style={[styles.syncBtn, { color: colors.textPrimary }]}>+</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
     </View>
   );
 };
@@ -219,6 +249,21 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
   },
+  syncBar: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 14,
+    borderWidth: 1,
+    opacity: 0.9,
+  },
+  syncBtn: { fontSize: 20, fontWeight: '800', paddingHorizontal: 4 },
+  syncValue: { fontSize: 12, fontWeight: '700', minWidth: 52, textAlign: 'center' },
   emptyContainer: {
     flex: 1,
     borderRadius: 16,
