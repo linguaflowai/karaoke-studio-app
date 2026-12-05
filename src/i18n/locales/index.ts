@@ -45,6 +45,16 @@ import { ta } from './ta';
 import { te } from './te';
 import { pa } from './pa';
 import { my } from './my';
+import { km } from './km';
+import { lo } from './lo';
+import { mn } from './mn';
+import { ka } from './ka';
+import { hy } from './hy';
+import { sq } from './sq';
+import { lt } from './lt';
+import { lv } from './lv';
+import { et } from './et';
+import { eu } from './eu';
 
 // Wird von scripts/translate-fill.mjs automatisch aktualisiert.
 // Fehlende Texte werden in der App durch Englisch ersetzt.
@@ -95,4 +105,14 @@ export const bundledLocales: Record<string, Partial<TranslationStrings>> = {
   te,
   pa,
   my,
+  km,
+  lo,
+  mn,
+  ka,
+  hy,
+  sq,
+  lt,
+  lv,
+  et,
+  eu,
 };
