@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  BackHandler,
+  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -18,6 +20,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import * as Sharing from 'expo-sharing';
+import * as ScreenOrientation from 'expo-screen-orientation';
 import Slider from '@react-native-community/slider';
 import { KaraokeProject, LrcLine, MixerSettings } from '../types/karaoke';
 import {
@@ -54,6 +57,13 @@ const ProjectVideoStage: React.FC<{
   lyricsPositionMs: number;
   offsetMs: number;
   onChangeOffset: (ms: number) => void;
+  fullscreen: boolean;
+  onToggleFullscreen: () => void;
+  fullscreenLabel: string;
+  onTogglePlay: () => void;
+  positionMs: number;
+  durationMs: number;
+  onSeek: (ms: number) => void;
 }> = ({
   uri,
   isPlaying,
@@ -63,11 +73,20 @@ const ProjectVideoStage: React.FC<{
   lyricsPositionMs,
   offsetMs,
   onChangeOffset,
+  fullscreen,
+  onToggleFullscreen,
+  fullscreenLabel,
+  onTogglePlay,
+  positionMs,
+  durationMs,
+  onSeek,
 }) => {
   const { colors } = useTheme();
   const player = useVideoPlayer(uri, (p) => {
     p.muted = true;
     p.loop = false;
+    // Beim Wechsel (Vollbild) an der aktuellen Stelle weitermachen
+    p.currentTime = positionMs / 1000;
   });
 
   useEffect(() => {
@@ -89,7 +108,13 @@ const ProjectVideoStage: React.FC<{
   }, [player, seekMs]);
 
   return (
-    <View style={[styles.videoWrapper, { borderColor: colors.border }]}>
+    <View
+      style={
+        fullscreen
+          ? styles.videoFullscreen
+          : [styles.videoWrapper, { borderColor: colors.border }]
+      }
+    >
       <VideoView
         player={player}
         style={styles.video}
@@ -101,7 +126,45 @@ const ProjectVideoStage: React.FC<{
         positionMs={lyricsPositionMs}
         offsetMs={offsetMs}
         onChangeOffset={onChangeOffset}
+        large={fullscreen}
+        bottomOffset={fullscreen ? 64 : 0}
       />
+      <TouchableOpacity
+        onPress={onToggleFullscreen}
+        style={styles.fullscreenBtn}
+        hitSlop={8}
+      >
+        <Text style={styles.fullscreenBtnText}>
+          {fullscreen ? '×' : fullscreenLabel}
+        </Text>
+      </TouchableOpacity>
+
+      {fullscreen ? (
+        <View style={styles.fullscreenControls}>
+          <TouchableOpacity
+            onPress={onTogglePlay}
+            style={[styles.fullscreenPlayBtn, { backgroundColor: colors.accent }]}
+          >
+            <Text style={{ color: colors.accentText, fontSize: 18, fontWeight: '800' }}>
+              {isPlaying ? '⏸' : '▶'}
+            </Text>
+          </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <Slider
+              minimumValue={0}
+              maximumValue={durationMs}
+              value={positionMs}
+              minimumTrackTintColor={colors.accent}
+              maximumTrackTintColor="rgba(255,255,255,0.35)"
+              thumbTintColor={colors.accent}
+              onSlidingComplete={onSeek}
+            />
+          </View>
+          <Text style={styles.fullscreenTime}>
+            {formatTime(positionMs)} / {formatTime(durationMs)}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 };
@@ -119,6 +182,23 @@ export const PlayerScreen: React.FC = () => {
   const [durationMs, setDurationMs] = useState(1);
   const [videoSeekTriggerMs, setVideoSeekTriggerMs] = useState<number | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  // Vollbild: Querformat erzwingen, Kopfzeile ausblenden; beim Verlassen zurueck auf Hochformat
+  useEffect(() => {
+    if (!fullscreen) return;
+    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE).catch(() => {});
+    navigation.setOptions({ headerShown: false });
+    const backSub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setFullscreen(false);
+      return true;
+    });
+    return () => {
+      backSub.remove();
+      ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {});
+      navigation.setOptions({ headerShown: true });
+    };
+  }, [fullscreen, navigation]);
 
   const instrumentalPlayerRef = useRef<AudioPlayer | null>(null);
   const vocalPlayerRef = useRef<AudioPlayer | null>(null);
@@ -281,6 +361,31 @@ export const PlayerScreen: React.FC = () => {
 
   const lyricPositionMs = positionMs + (project.mixer.lyricsOffsetMs ?? 0);
 
+  if (fullscreen && project.mediaKind === 'video') {
+    return (
+      <View style={styles.fullscreenRoot}>
+        <StatusBar hidden />
+        <ProjectVideoStage
+          uri={project.tracks.originalUri}
+          isPlaying={isPlaying}
+          playbackRate={project.mixer.playbackRate}
+          seekMs={videoSeekTriggerMs}
+          lyrics={project.lyrics}
+          lyricsPositionMs={lyricPositionMs}
+          offsetMs={project.mixer.lyricsOffsetMs ?? 0}
+          onChangeOffset={(v) => handleMixerChange({ ...project.mixer, lyricsOffsetMs: v })}
+          fullscreen
+          onToggleFullscreen={() => setFullscreen(false)}
+          fullscreenLabel={t.fullscreenLabel}
+          onTogglePlay={handleTogglePlay}
+          positionMs={positionMs}
+          durationMs={durationMs}
+          onSeek={handleSeekToMs}
+        />
+      </View>
+    );
+  }
+
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.content}>
@@ -294,6 +399,13 @@ export const PlayerScreen: React.FC = () => {
             lyricsPositionMs={lyricPositionMs}
             offsetMs={project.mixer.lyricsOffsetMs ?? 0}
             onChangeOffset={(v) => handleMixerChange({ ...project.mixer, lyricsOffsetMs: v })}
+            fullscreen={false}
+            onToggleFullscreen={() => setFullscreen(true)}
+            fullscreenLabel={t.fullscreenLabel}
+            onTogglePlay={handleTogglePlay}
+            positionMs={positionMs}
+            durationMs={durationMs}
+            onSeek={handleSeekToMs}
           />
         ) : (
           <AudioVisualizer
@@ -387,6 +499,35 @@ const styles = StyleSheet.create({
     backgroundColor: '#000000',
   },
   video: { width: '100%', height: '100%' },
+  fullscreenRoot: { flex: 1, backgroundColor: '#000000' },
+  videoFullscreen: { flex: 1, backgroundColor: '#000000' },
+  fullscreenBtn: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 14,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+  },
+  fullscreenBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
+  fullscreenControls: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  fullscreenPlayBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fullscreenTime: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   transportCard: {
     paddingHorizontal: 12,
     paddingVertical: 8,
