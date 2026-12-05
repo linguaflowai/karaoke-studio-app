@@ -1,3 +1,11 @@
+// Rechtstexte (GitHub Pages, Repository linguaflow-recht, Ordner Karaoke-Studio-App).
+// Die deutschen Seiten werden bei deutscher App-Sprache geoeffnet, sonst die englischen.
+const LEGAL_BASE = 'https://linguaflowai.github.io/linguaflow-recht/Karaoke-Studio-App/';
+const PRIVACY_URL_DE = LEGAL_BASE + 'privacy-de';
+const IMPRINT_URL_DE = LEGAL_BASE + 'imprint-de';
+const PRIVACY_URL_EN = LEGAL_BASE + 'privacy-en';
+const IMPRINT_URL_EN = LEGAL_BASE + 'imprint-en';
+
 export interface TranslationStrings {
   appName: string;
   libraryTitle: string;
@@ -146,8 +154,8 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     legalSection: 'Rechtliches & Datenschutz',
     privacyPolicy: 'Datenschutzerklärung',
     imprint: 'Impressum',
-    privacyUrl: 'https://github.com/linguaflowai/linguaflow-recht/blob/main/Karaoke-Studio-App/privacy-de.md',
-    imprintUrl: 'https://github.com/linguaflowai/linguaflow-recht/blob/main/Karaoke-Studio-App/imprint-de.md',
+    privacyUrl: PRIVACY_URL_DE,
+    imprintUrl: IMPRINT_URL_DE,
     toolDisclaimer:
       'Diese App ist ein reines lokales Bearbeitungswerkzeug. Alle Dateien und API-Keys verbleiben ausschließlich auf deinem Gerät.',
   },
@@ -223,8 +231,8 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     legalSection: 'Legal & Privacy',
     privacyPolicy: 'Privacy Policy',
     imprint: 'Imprint / Legal Notice',
-    privacyUrl: 'https://github.com/linguaflowai/linguaflow-recht/blob/main/Karaoke-Studio-App/privacy-en.md',
-    imprintUrl: 'https://github.com/linguaflowai/linguaflow-recht/blob/main/Karaoke-Studio-App/imprint-en.md',
+    privacyUrl: PRIVACY_URL_EN,
+    imprintUrl: IMPRINT_URL_EN,
     toolDisclaimer:
       'This app is strictly a local media processing tool. All files and API keys remain exclusively on your device.',
   },
