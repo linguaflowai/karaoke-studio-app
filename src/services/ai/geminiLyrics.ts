@@ -27,8 +27,9 @@ const getAudioMimeType = (uri: string): string => {
   switch (ext) {
     case 'wav':
       return 'audio/wav';
-    case 'm4a':
     case 'aac':
+      return 'audio/aac';
+    case 'm4a':
       return 'audio/mp4';
     case 'ogg':
       return 'audio/ogg';
