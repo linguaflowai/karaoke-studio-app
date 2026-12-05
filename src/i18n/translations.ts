@@ -56,6 +56,7 @@ export interface TranslationStrings {
   keyDeletedMsg: string;
   testSuccessMsg: string;
   testFailedMsg: string;
+  fullscreenLabel: string;
   appearanceSection: string;
   themeSystem: string;
   themeDark: string;
@@ -133,6 +134,7 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     keyDeletedMsg: 'API-Key gelöscht.',
     testSuccessMsg: 'Verbindung erfolgreich bestätigt!',
     testFailedMsg: 'Verbindung fehlgeschlagen. Bitte Key prüfen.',
+    fullscreenLabel: 'Vollbild',
     appearanceSection: 'Erscheinungsbild & Design',
     themeSystem: 'System',
     themeDark: 'Dunkel',
@@ -210,6 +212,7 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     keyDeletedMsg: 'API key removed.',
     testSuccessMsg: 'Connection verified successfully!',
     testFailedMsg: 'Connection failed. Please verify your key.',
+    fullscreenLabel: 'Fullscreen',
     appearanceSection: 'Appearance & Theme',
     themeSystem: 'System',
     themeDark: 'Dark',
