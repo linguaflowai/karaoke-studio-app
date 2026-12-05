@@ -146,8 +146,8 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     legalSection: 'Rechtliches & Datenschutz',
     privacyPolicy: 'Datenschutzerklärung',
     imprint: 'Impressum',
-    privacyUrl: 'https://github.io',
-    imprintUrl: 'https://github.io',
+    privacyUrl: 'https://github.com/linguaflowai/linguaflow-recht/blob/main/Karaoke-Studio-App/privacy-de.md',
+    imprintUrl: 'https://github.com/linguaflowai/linguaflow-recht/blob/main/Karaoke-Studio-App/imprint-de.md',
     toolDisclaimer:
       'Diese App ist ein reines lokales Bearbeitungswerkzeug. Alle Dateien und API-Keys verbleiben ausschließlich auf deinem Gerät.',
   },
@@ -223,8 +223,8 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     legalSection: 'Legal & Privacy',
     privacyPolicy: 'Privacy Policy',
     imprint: 'Imprint / Legal Notice',
-    privacyUrl: 'https://github.io',
-    imprintUrl: 'https://github.io',
+    privacyUrl: 'https://github.com/linguaflowai/linguaflow-recht/blob/main/Karaoke-Studio-App/privacy-en.md',
+    imprintUrl: 'https://github.com/linguaflowai/linguaflow-recht/blob/main/Karaoke-Studio-App/imprint-en.md',
     toolDisclaimer:
       'This app is strictly a local media processing tool. All files and API keys remain exclusively on your device.',
   },
