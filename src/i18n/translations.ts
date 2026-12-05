@@ -24,6 +24,8 @@ export interface TranslationStrings {
   separationModeLabel: string;
   modeLocalTitle: string;
   modeLocalDesc: string;
+  modePhaseTitle: string;
+  modePhaseDesc: string;
   modeCloudTitle: string;
   modeCloudDesc: string;
   generateLyricsSwitch: string;
@@ -100,6 +102,8 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     rename: 'Umbenennen',
     setupTitle: 'Studio-Vorbereitung',
     separationModeLabel: 'Gesangstrennung wählen',
+    modePhaseTitle: 'Karaoke-Modus (Gesang abschwächen)',
+    modePhaseDesc: 'Trennt Gesang und Instrumental direkt auf deinem Gerät (Mitte/Seite-Verfahren, der Bass bleibt erhalten). Kostenlos, ohne Account. Das Ergebnis hängt vom Lied ab; Mono-Aufnahmen lassen sich nicht trennen.',
     modeLocalTitle: 'Lokal-Modus (Originalton)',
     modeLocalDesc: 'Nutzt den Originalton unverändert, der Gesang wird nicht entfernt. Kein Account, kein API-Key für diesen Modus und keine Kosten.',
     modeCloudTitle: 'Studio-Modus (KI-Stems via BYOK)',
@@ -178,6 +182,8 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     rename: 'Rename',
     setupTitle: 'Studio Preparation',
     separationModeLabel: 'Choose Vocal Separation',
+    modePhaseTitle: 'Karaoke Mode (reduce vocals)',
+    modePhaseDesc: 'Separates vocals and instrumental directly on your device (mid/side method, bass is kept). Free, no account. Results depend on the song; mono recordings cannot be separated.',
     modeLocalTitle: 'Local Mode (Original Audio)',
     modeLocalDesc: 'Uses the original audio unchanged; vocals are not removed. No account, no API key for this mode and no cost.',
     modeCloudTitle: 'Studio Mode (AI Stems via BYOK)',
