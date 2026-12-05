@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
+  AudioTrackSet,
   KaraokeProject,
   LrcLine,
   ProcessingStep,
@@ -20,10 +21,8 @@ import {
 } from '../types/karaoke';
 import { getProjectDirectory, saveProject } from '../storage/projectRepository';
 import { getGeminiApiKey } from '../storage/secureKeys';
-import {
-  extractCompressedAudioForAi,
-  separateVocalsLocally,
-} from '../services/audio/ffmpegProcessor';
+import { extractCompressedAudioForAi } from '../services/audio/ffmpegProcessor';
+import { createStems } from '../services/audio/stemSeparation';
 import { generateSyncedLyricsWithGemini } from '../services/ai/geminiLyrics';
 import { useTheme } from '../theme/ThemeContext';
 import { useI18n } from '../i18n/I18nContext';
@@ -87,14 +86,13 @@ export const StudioSetupScreen: React.FC = () => {
       let instrumentalUri = '';
       let vocalsUri = '';
       let hasIsolatedVocals = false;
+      let stemMethod: AudioTrackSet['stemMethod'] = 'copy';
 
-      const localStems = await separateVocalsLocally(
-        imported.originalUri,
-        projectDir
-      );
-      instrumentalUri = localStems.instrumentalUri;
-      vocalsUri = localStems.referenceAudioUri;
-      hasIsolatedVocals = false;
+      const stems = await createStems(imported.originalUri, projectDir);
+      instrumentalUri = stems.instrumentalUri;
+      vocalsUri = stems.vocalsUri;
+      hasIsolatedVocals = stems.separated;
+      stemMethod = stems.method;
 
       let lyrics: LrcLine[] = [];
       let detectedLanguage: string = locale;
@@ -121,6 +119,7 @@ export const StudioSetupScreen: React.FC = () => {
           instrumentalUri,
           vocalsUri,
           hasIsolatedVocals,
+          stemMethod,
         },
         lyrics,
         mixer: {
@@ -166,10 +165,10 @@ export const StudioSetupScreen: React.FC = () => {
           ]}
         >
           <Text style={[styles.optionTitle, { color: colors.textPrimary }]}>
-            ⚡ {t.modeLocalTitle}
+            ⚡ {t.modePhaseTitle}
           </Text>
           <Text style={[styles.optionDesc, { color: colors.textSecondary }]}>
-            {t.modeLocalDesc}
+            {t.modePhaseDesc}
           </Text>
         </View>
 

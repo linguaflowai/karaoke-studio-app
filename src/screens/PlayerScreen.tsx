@@ -342,6 +342,11 @@ export const PlayerScreen: React.FC = () => {
         lyrics: project.lyrics,
         lyricsOffsetMs: project.mixer.lyricsOffsetMs ?? 0,
         highlightColor: colors.lyricActive,
+        instrumentalVolume: project.mixer.instrumentalVolume,
+        vocalAssistVolume: project.mixer.vocalAssistVolume,
+        stemMethod:
+          project.tracks.stemMethod ??
+          (project.tracks.hasIsolatedVocals ? 'phase' : 'copy'),
         onProgress: setExportProgress,
       });
 
