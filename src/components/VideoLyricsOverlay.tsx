@@ -9,6 +9,10 @@ interface VideoLyricsOverlayProps {
   positionMs: number;
   offsetMs: number;
   onChangeOffset: (ms: number) => void;
+  /** Groessere Schrift (Vollbild) */
+  large?: boolean;
+  /** Abstand unten, z. B. fuer Bedienelemente */
+  bottomOffset?: number;
 }
 
 /** Schaetzt, wie lange eine Zeile gesungen wird (LRC kennt nur den Zeilenbeginn). */
@@ -24,6 +28,8 @@ export const VideoLyricsOverlay: React.FC<VideoLyricsOverlayProps> = ({
   positionMs,
   offsetMs,
   onChangeOffset,
+  large = false,
+  bottomOffset = 0,
 }) => {
   const { colors } = useTheme();
 
@@ -66,7 +72,7 @@ export const VideoLyricsOverlay: React.FC<VideoLyricsOverlayProps> = ({
   const nextLine = activeIndex + 1 < lyrics.length ? lyrics[activeIndex + 1] : undefined;
 
   return (
-    <View style={styles.root} pointerEvents="box-none">
+    <View style={[styles.root, { paddingBottom: bottomOffset }]} pointerEvents="box-none">
       <View
         style={[
           styles.syncBar,
@@ -92,7 +98,12 @@ export const VideoLyricsOverlay: React.FC<VideoLyricsOverlayProps> = ({
 
       {activeIndex >= 0 ? (
         <View style={styles.textBox} pointerEvents="none">
-          <Text style={styles.currentLine}>
+          <Text
+            style={[
+              styles.currentLine,
+              large && { fontSize: 32, lineHeight: 42 },
+            ]}
+          >
             {words.map((w, i) => (
               <Text
                 key={`${activeIndex}_${i}`}
@@ -104,7 +115,10 @@ export const VideoLyricsOverlay: React.FC<VideoLyricsOverlayProps> = ({
             ))}
           </Text>
           {nextLine ? (
-            <Text style={styles.nextLine} numberOfLines={2}>
+            <Text
+              style={[styles.nextLine, large && { fontSize: 20, lineHeight: 27 }]}
+              numberOfLines={2}
+            >
               {nextLine.text}
             </Text>
           ) : null}
