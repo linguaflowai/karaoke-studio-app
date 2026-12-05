@@ -17,6 +17,8 @@ export const ja: Partial<TranslationStrings> = {
   rename: "名前を変更",
   setupTitle: "スタジオの準備",
   separationModeLabel: "ボーカル分離の選択",
+  modePhaseTitle: "カラオケモード（ボーカル除去）",
+  modePhaseDesc: "デバイス上で直接ボーカルと伴奏を分離します（Mid/Side方式、低音は維持されます）。無料、アカウント登録不要。結果は曲によって異なります。モノラル録音は分離できません。",
   modeLocalTitle: "ローカルモード（元の音声）",
   modeLocalDesc: "元の音声をそのまま使用します（ボーカルは削除されません）。このモードではアカウントやAPIキーは不要で、費用もかかりません。",
   generateLyricsSwitch: "AI歌詞＆タイムスタンプ（Gemini）",

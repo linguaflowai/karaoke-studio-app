@@ -17,6 +17,8 @@ export const yue: Partial<TranslationStrings> = {
   rename: "重新命名",
   setupTitle: "準備工作",
   separationModeLabel: "選擇人聲分離模式",
+  modePhaseTitle: "卡拉OK模式（降低人聲）",
+  modePhaseDesc: "直接喺你部裝置上將人聲同伴奏分離（採用 mid/side 方法，保留低音）。免費，無需註冊。效果視乎歌曲而定；單聲道錄音無法分離。",
   modeLocalTitle: "本地模式（原音）",
   modeLocalDesc: "使用原音不作修改；唔會移除人聲。此模式無需帳戶同 API，亦無需任何費用。",
   generateLyricsSwitch: "AI 歌詞與時間標籤（Gemini）",

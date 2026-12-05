@@ -1,5 +1,6 @@
 import type { TranslationStrings } from '../translations';
 
+// Maschinell uebersetzt (Gemini) und per Skript ergaenzt: scripts/translate-fill.mjs
 export const vi: Partial<TranslationStrings> = {
   appName: "Karaoke Studio",
   libraryTitle: "Dự án karaoke của bạn",
@@ -16,6 +17,8 @@ export const vi: Partial<TranslationStrings> = {
   rename: "Đổi tên",
   setupTitle: "Chuẩn bị studio",
   separationModeLabel: "Chọn cách tách giọng hát",
+  modePhaseTitle: "Chế độ Karaoke (giảm giọng hát)",
+  modePhaseDesc: "Tách giọng hát và nhạc nền trực tiếp trên thiết bị của bạn (phương pháp mid/side, giữ lại âm bass). Miễn phí, không cần tài khoản. Kết quả tùy thuộc vào bài hát; các bản ghi mono không thể tách được.",
   modeLocalTitle: "Chế độ cục bộ (âm thanh gốc)",
   modeLocalDesc: "Dùng âm thanh gốc không thay đổi, giọng hát không bị loại bỏ. Không cần tài khoản, không cần khóa API cho chế độ này và không mất phí.",
   generateLyricsSwitch: "Lời bài hát & mốc thời gian bằng AI (Gemini)",

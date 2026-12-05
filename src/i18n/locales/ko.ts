@@ -17,6 +17,8 @@ export const ko: Partial<TranslationStrings> = {
   rename: "이름 변경",
   setupTitle: "스튜디오 준비",
   separationModeLabel: "보컬 분리 모드 선택",
+  modePhaseTitle: "노래방 모드 (보컬 제거)",
+  modePhaseDesc: "기기에서 보컬과 반주를 직접 분리합니다(미드/사이드 방식, 베이스 유지). 무료이며 계정이 필요 없습니다. 결과는 곡에 따라 다르며, 모노 녹음은 분리할 수 없습니다.",
   modeLocalTitle: "로컬 모드 (원본 오디오)",
   modeLocalDesc: "원본 오디오를 그대로 사용하며 보컬을 제거하지 않습니다. 계정이나 API 키가 필요 없으며 비용도 발생하지 않습니다.",
   generateLyricsSwitch: "AI 가사 및 타임스탬프 (Gemini)",

@@ -1,5 +1,6 @@
 import type { TranslationStrings } from '../translations';
 
+// Maschinell uebersetzt (Gemini) und per Skript ergaenzt: scripts/translate-fill.mjs
 export const fr: Partial<TranslationStrings> = {
   appName: "Karaoke Studio",
   libraryTitle: "Vos projets karaoké",
@@ -16,6 +17,8 @@ export const fr: Partial<TranslationStrings> = {
   rename: "Renommer",
   setupTitle: "Préparation du studio",
   separationModeLabel: "Choisir la séparation vocale",
+  modePhaseTitle: "Mode Karaoké (réduction des voix)",
+  modePhaseDesc: "Sépare la voix de l'instrumental directement sur votre appareil (méthode mid/side, les basses sont conservées). Gratuit, sans compte. Les résultats dépendent de la chanson ; les enregistrements mono ne peuvent pas être séparés.",
   modeLocalTitle: "Mode local (audio d'origine)",
   modeLocalDesc: "Utilise l'audio d'origine tel quel ; la voix n'est pas supprimée. Aucun compte, aucune clé API pour ce mode et aucun coût.",
   generateLyricsSwitch: "Paroles et horodatage par IA (Gemini)",

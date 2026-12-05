@@ -17,6 +17,8 @@ export const zh: Partial<TranslationStrings> = {
   rename: "重命名",
   setupTitle: "项目准备",
   separationModeLabel: "选择人声分离模式",
+  modePhaseTitle: "卡拉OK模式（削弱人声）",
+  modePhaseDesc: "直接在您的设备上分离人声与伴奏（中/侧声道法，保留低音）。免费且无需账号。效果因歌曲而异；单声道录音无法分离。",
   modeLocalTitle: "本地模式（原音频）",
   modeLocalDesc: "使用原始音频，不进行人声分离。此模式无需账户或API密钥，且完全免费。",
   generateLyricsSwitch: "AI 歌词与时间戳（Gemini）",
