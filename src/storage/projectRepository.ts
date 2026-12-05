@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
 import { KaraokeProject } from '../types/karaoke';
+import { repairLrcLines } from '../services/ai/lrcParser';
 
 const PROJECTS_INDEX_KEY = '@karaoke_studio_projects_v1';
 export const STUDIO_BASE_DIR = `${FileSystem.documentDirectory}karaoke_projects/`;
@@ -35,7 +36,9 @@ export const listProjects = async (): Promise<KaraokeProject[]> => {
 
 export const getProjectById = async (id: string): Promise<KaraokeProject | null> => {
   const all = await listProjects();
-  return all.find((p) => p.id === id) ?? null;
+  const found = all.find((p) => p.id === id);
+  if (!found) return null;
+  return { ...found, lyrics: repairLrcLines(found.lyrics) };
 };
 
 export const saveProject = async (project: KaraokeProject): Promise<void> => {
