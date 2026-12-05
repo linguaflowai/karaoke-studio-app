@@ -43,17 +43,20 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
 
-      - name: Sign Release APK with Android Debug Keystore
+      - name: Sign Release APK with fixed project debug keystore
         run: |
-          KEYSTORE_PATH="$HOME/.android/debug.keystore"
-          mkdir -p "$HOME/.android"
+          # Fester Schluessel aus dem Expo-Prebuild (android/app/debug.keystore).
+          # Er bleibt bei jedem Build gleich, daher sind Updates ueber die installierte App moeglich.
+          KEYSTORE_PATH="android/app/debug.keystore"
           if [ ! -f "$KEYSTORE_PATH" ]; then
-            keytool -genkey -v -keystore "$KEYSTORE_PATH" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            echo "FEHLER: $KEYSTORE_PATH nicht gefunden. Abbruch, damit kein zufaelliger Schluessel verwendet wird."
+            exit 1
           fi
           APKSIGNER=$(find "${ANDROID_HOME}/build-tools" -name "apksigner" | sort -V | tail -n 1)
           UNSIGNED_APK=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
-          "$APKSIGNER" sign --ks "$KEYSTORE_PATH" --ks-pass pass:android --key-pass pass:android --out android/app/build/outputs/apk/release/karaoke-studio-signed.apk "$UNSIGNED_APK"
+          "$APKSIGNER" sign --ks "$KEYSTORE_PATH" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out android/app/build/outputs/apk/release/karaoke-studio-signed.apk "$UNSIGNED_APK"
           rm -f "$UNSIGNED_APK"
+          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/release/karaoke-studio-signed.apk | grep "SHA-256"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
@@ -61,4 +64,5 @@ jobs:
           name: karaoke-studio-android-apk
           path: android/app/build/outputs/apk/release/karaoke-studio-signed.apk
           retention-days: 14
+
           
