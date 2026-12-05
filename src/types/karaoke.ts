@@ -81,4 +81,5 @@ export interface CustomThemeConfig {
   lyricActive: string;
 }
 
-export type LanguagePreference = 'system' | 'de' | 'en';
+/** 'system' oder ein Sprachcode aus src/i18n/languages.ts (z. B. 'de', 'vi') */
+export type LanguagePreference = string;
