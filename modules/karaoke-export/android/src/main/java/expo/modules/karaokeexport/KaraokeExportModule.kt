@@ -735,6 +735,14 @@ class KaraokeExportModule : Module() {
     }
   }
 
+  private fun emitProgress(value: Int) {
+    try {
+      sendEvent("onProgress", mapOf("progress" to value))
+    } catch (ignored: Exception) {
+      // Fortschritt ist nur Anzeige
+    }
+  }
+
   private fun pathOf(uri: String): String = Uri.parse(uri).path ?: uri
 
   private fun prepareOutput(path: String) {
@@ -914,7 +922,7 @@ class KaraokeExportModule : Module() {
               val percent = (info.presentationTimeUs * 50L / durationUs).toInt()
               if (percent >= lastPercent + 5) {
                 lastPercent = percent
-                sendEvent("onProgress", mapOf("progress" to percent.coerceIn(0, 50)))
+                emitProgress(percent.coerceIn(0, 50))
               }
             }
           }
@@ -958,7 +966,7 @@ class KaraokeExportModule : Module() {
       }
 
       separateSpectral(tempFile, totalFrames, sampleRate, instOut, vocOut) { p ->
-        sendEvent("onProgress", mapOf("progress" to 50 + p / 2))
+        emitProgress(50 + p / 2)
       }
       instOut.finish(sampleRate, 2)
       vocOut.finish(sampleRate, 1)
@@ -1020,9 +1028,9 @@ class KaraokeExportModule : Module() {
 
     runTransform(
       context, editedItem, outputPath, false,
-      { p -> sendEvent("onProgress", mapOf("progress" to p)) },
+      { p -> emitProgress(p) },
       {
-        sendEvent("onProgress", mapOf("progress" to 100))
+        emitProgress(100)
         promise.resolve(outputUri)
       },
       { e -> promise.reject("ERR_EXPORT", e.message ?: "Export fehlgeschlagen", e) }
