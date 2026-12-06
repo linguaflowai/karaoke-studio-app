@@ -13,6 +13,8 @@ export interface KaraokeExportNative {
     instrumentalOutUri: string,
     vocalsOutUri: string
   ): Promise<string>;
+  /** Audio- und Videodateien des Geraets als JSON-Text (Liste) */
+  listMedia(): Promise<string>;
   addListener(
     eventName: 'onProgress',
     listener: (event: { progress: number }) => void
