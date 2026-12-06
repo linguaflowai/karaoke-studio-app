@@ -17,6 +17,8 @@ export const gn: Partial<TranslationStrings> = {
   rename: "Embohéra jey",
   setupTitle: "Studio Ñembosako'i",
   separationModeLabel: "Eiporavo Ñe'ẽ Jokuapy",
+  modePhaseTitle: "Karaoke Mode (embogue ñe'ẽ)",
+  modePhaseDesc: "Omboja'o ñe'ẽ ha instrumental pya'ete nde mba'yrupytepegua rupive (mid/side rape, bass opyta). Ndahepói, ndaikotevẽi kuatiarenda. Kóva ojehu mba'epuru rupi; umi mba'epuru mono ndaikatuméi ojejapo.",
   modeLocalTitle: "Modo Local (Audio Original)",
   modeLocalDesc: "Oipuru audio original oñemoambue'ỹre; ñe'ẽ ndoikói oñembogue. Ndaipóri kuatiarogue, ni API key ko modo-pe ha ndahapéi.",
   generateLyricsSwitch: "AI Ñe'ẽpoty ha Arange (Gemini)",

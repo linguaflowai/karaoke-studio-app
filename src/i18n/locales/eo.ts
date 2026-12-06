@@ -17,6 +17,8 @@ export const eo: Partial<TranslationStrings> = {
   rename: "Alinomigi",
   setupTitle: "Preparo de studio",
   separationModeLabel: "Elektu voĉan apartigon",
+  modePhaseTitle: "Karaoke-reĝimo (redukti voĉon)",
+  modePhaseDesc: "Disigas voĉon kaj instrumentalon rekte en via aparato (mez-flanka metodo, baso estas konservata). Senpage, neniu konto. Rezultoj dependas de la kanto; monofoniaj registraĵoj ne povas esti disigitaj.",
   modeLocalTitle: "Loka reĝimo (origina aŭdaĵo)",
   modeLocalDesc: "Uzas la originalan aŭdaĵon senŝanĝe; voĉoj ne estas forigitaj. Neniu konto, neniu API-ŝlosilo por ĉi tiu reĝimo kaj neniu kosto.",
   generateLyricsSwitch: "AI-kantotekstoj kaj tempomarkoj (Gemini)",

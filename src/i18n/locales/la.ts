@@ -17,6 +17,8 @@ export const la: Partial<TranslationStrings> = {
   rename: "Renomina",
   setupTitle: "Praeparatio studii",
   separationModeLabel: "Elige separationem vocis",
+  modePhaseTitle: "Modus Karaoke (voces minue)",
+  modePhaseDesc: "Voces et instrumenta directe in tuo artificio separat (modus medius/lateralis, bassus servatur). Liberum, sine ratione. Exitus a cantico pendent; recordationes mono separari non possunt.",
   modeLocalTitle: "Modus localis (audio originale)",
   modeLocalDesc: "Audio originali utitur immutato; voces non removentur. Nulla ratio, nulla clavis API pro hoc modo, nullusque sumptus.",
   generateLyricsSwitch: "Verba cantus et tempora AI (Gemini)",

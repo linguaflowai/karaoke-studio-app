@@ -17,6 +17,8 @@ export const nv: Partial<TranslationStrings> = {
   rename: "Áłah ádíílííł",
   setupTitle: "Studio Íinísin",
   separationModeLabel: "Bizaad Íiłgoh",
+  modePhaseTitle: "Karaoke Mode (nida'nishch'id)",
+  modePhaseDesc: "Diné bizaad dóó instrumental bee akéé' dah diiz'áii bee aká anáánil (mid/side method, bass éí doo yíłtsood da). Ak'ah, doo account bee hólǫ́ǫ da. Haash yit'éego yee haadzíí' éí song bik'ehgo át'é; mono recordings éí doo bíká anáánil da.",
   modeLocalTitle: "Local Mode (Original Audio)",
   modeLocalDesc: "Sin éí doo ííłgoh da; bizaad doo ííłgoh da. API key doodaiiʼ account doo kʼéh íínísin da.",
   generateLyricsSwitch: "AI Lyrics & Timestamps (Gemini)",
