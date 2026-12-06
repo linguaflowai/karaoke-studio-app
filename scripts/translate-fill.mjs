@@ -22,6 +22,8 @@ const SKIP_KEYS = new Set([
   'imprintUrl',
   'langDe',
   'langEn',
+  'modeLocalTitle',
+  'modeLocalDesc',
   'modeCloudTitle',
   'modeCloudDesc',
   'missingReplicateKeyWarn',
@@ -36,6 +38,13 @@ const ONLY = (process.env.ONLY || '')
   .map((s) => s.trim())
   .filter(Boolean);
 const MOCK = process.env.MOCK === '1';
+// Diese Schluessel in allen Sprachen neu uebersetzen (z. B. nach geaendertem englischem Text)
+const REDO_KEYS = new Set(
+  (process.env.REDO_KEYS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+);
 const API_KEY = process.env.GEMINI_API_KEY || '';
 const API = process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com/v1beta';
 const PAUSE_MS = Number(process.env.PAUSE_MS || '4500');
@@ -93,7 +102,9 @@ const loadExisting = async (code) => {
   const mod = await import(`${fileUrl(localeFile(code))}?t=${Date.now()}`);
   const obj = mod[code] || {};
   return Object.fromEntries(
-    Object.entries(obj).filter(([k, v]) => k in sourceEn && typeof v === 'string' && v.trim())
+    Object.entries(obj).filter(
+      ([k, v]) => k in sourceEn && !REDO_KEYS.has(k) && typeof v === 'string' && v.trim()
+    )
   );
 };
 
