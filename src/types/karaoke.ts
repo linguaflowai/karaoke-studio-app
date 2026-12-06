@@ -36,7 +36,7 @@ export interface AudioTrackSet {
    * 'phase' (aeltere Projekte, reine Phasenausloeschung) oder 'copy' (unveraenderte Kopien).
    * Fehlt bei aelteren Projekten.
    */
-  stemMethod?: 'spectral' | 'midside' | 'mono' | 'phase' | 'copy';
+  stemMethod?: 'ai' | 'spectral' | 'midside' | 'mono' | 'phase' | 'copy';
 }
 
 export interface MixerSettings {
