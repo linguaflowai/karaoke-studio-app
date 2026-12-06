@@ -402,24 +402,20 @@ internal class AiVocalSeparator(
           }
           val audible = mixEnergy / maxOf(1, region) > 1e-5f
 
-          // Falls noetig: erkennen, ob das Modell Gesang oder Instrumental ausgibt
+          // Falls noetig: erkennen, ob das Modell Gesang oder Instrumental ausgibt.
+          // Der Gesang hat in Musik meist deutlich weniger Energie als der Rest.
           if (primaryIsVocals == null && audible) {
-            var sideP = 0.0
-            var midP = 0.0
-            var sideQ = 0.0
-            var midQ = 0.0
+            var energyP = 0.0
+            var energyQ = 0.0
             for (i in 0 until region) {
               val pl = olaL[trim + i]
               val pr = olaR[trim + i]
               val ql = xl[trim + i] - pl
               val qr = xr[trim + i] - pr
-              sideP += ((pl - pr) * (pl - pr)).toDouble()
-              midP += ((pl + pr) * (pl + pr)).toDouble()
-              sideQ += ((ql - qr) * (ql - qr)).toDouble()
-              midQ += ((ql + qr) * (ql + qr)).toDouble()
+              energyP += (pl * pl + pr * pr).toDouble()
+              energyQ += (ql * ql + qr * qr).toDouble()
             }
-            // Gesang liegt mittig: kleineres Seite/Mitte-Verhaeltnis
-            primaryIsVocals = (sideP / (midP + 1e-9)) < (sideQ / (midQ + 1e-9))
+            primaryIsVocals = energyP < energyQ
           }
           val vocalsPrimary = primaryIsVocals ?: true
 
