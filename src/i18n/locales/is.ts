@@ -17,6 +17,8 @@ export const is: Partial<TranslationStrings> = {
   rename: "Endurnefna",
   setupTitle: "Undirbúningur stúdíós",
   separationModeLabel: "Veldu aðskilnað raddar",
+  modePhaseTitle: "Karókístilling (minnka söng)",
+  modePhaseDesc: "Aðskilur söng og undirleik beint í tækinu þínu (mið-/hliðaraðferð, bassinn helst óbreyttur). Ókeypis, enginn aðgangur nauðsynlegur. Niðurstöður fara eftir laginu; ekki er hægt að aðskilja mónóupptökur.",
   modeLocalTitle: "Staðbundin stilling (upprunalegt hljóð)",
   modeLocalDesc: "Notar upprunalega hljóðið óbreytt; röddin er ekki fjarlægð. Enginn reikningur eða API lykill er nauðsynlegur fyrir þessa stillingu og hún er ókeypis.",
   generateLyricsSwitch: "AI-textar og tímasetningar (Gemini)",

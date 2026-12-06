@@ -17,6 +17,8 @@ export const lv: Partial<TranslationStrings> = {
   rename: "Pārdēvēt",
   setupTitle: "Studijas sagatavošana",
   separationModeLabel: "Izvēlies vokāla atdalīšanu",
+  modePhaseTitle: "Karaoke režīms (vokāla samazināšana)",
+  modePhaseDesc: "Atdala vokālu no instrumentālā pavadījuma tieši tavā ierīcē (vidējā/sānu metode, basu frekvences tiek saglabātas). Bezmaksas, nav nepieciešams konts. Rezultāti ir atkarīgi no dziesmas; mono ierakstus nav iespējams sadalīt.",
   modeLocalTitle: "Vietējais režīms (oriģinālais audio)",
   modeLocalDesc: "Izmanto oriģinālo audio bez izmaiņām; vokāls netiek noņemts. Šim režīmam nav nepieciešams konts vai API atslēga, un tas ir bez maksas.",
   generateLyricsSwitch: "AI dziesmu vārdi un laika zīmogi (Gemini)",

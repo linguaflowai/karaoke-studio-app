@@ -17,6 +17,8 @@ export const eu: Partial<TranslationStrings> = {
   rename: "Berrizendatu",
   setupTitle: "Estudioaren prestaketa",
   separationModeLabel: "Aukeratu ahotsen banaketa",
+  modePhaseTitle: "Karaoke modua (ahotsa murriztu)",
+  modePhaseDesc: "Ahotsa eta instrumentala zuzenean zure gailuan banatzen ditu (erdiko/alboko metodoa, baxua mantenduz). Doakoa, konturik gabe. Emaitzak abestiaren araberakoak dira; mono grabazioak ezin dira banatu.",
   modeLocalTitle: "Tokiko modua (jatorrizko audioa)",
   modeLocalDesc: "Jatorrizko audioa aldatu gabe erabiltzen du; ahotsak ez dira kentzen. Modu honek ez du konturik edo API gakorik behar, eta doakoa da.",
   generateLyricsSwitch: "AI letrak eta denbora-markak (Gemini)",

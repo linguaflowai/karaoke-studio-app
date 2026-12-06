@@ -17,6 +17,8 @@ export const ca: Partial<TranslationStrings> = {
   rename: "Canvia el nom",
   setupTitle: "Preparació de l'estudi",
   separationModeLabel: "Tria la separació de veus",
+  modePhaseTitle: "Mode Karaoke (redueix la veu)",
+  modePhaseDesc: "Separa la veu i l'instrumental directament al teu dispositiu (mètode mid/side, el baix es manté). Gratuït, sense compte. Els resultats depenen de la cançó; les gravacions en mono no es poden separar.",
   modeLocalTitle: "Mode local (àudio original)",
   modeLocalDesc: "Utilitza l'àudio original sense canvis; les veus no s'eliminen. No requereix compte ni clau d'API per a aquest mode i no té cap cost.",
   generateLyricsSwitch: "Lletres i marques de temps amb IA (Gemini)",

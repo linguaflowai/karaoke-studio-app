@@ -17,6 +17,8 @@ export const lt: Partial<TranslationStrings> = {
   rename: "Pervardyti",
   setupTitle: "Studijos paruošimas",
   separationModeLabel: "Pasirinkite vokalo atskyrimą",
+  modePhaseTitle: "Karaoke režimas (vokalo sumažinimas)",
+  modePhaseDesc: "Atskiria vokalą nuo instrumentinės dalies tiesiog jūsų įrenginyje (naudojant „mid/side“ metodą, bosai išsaugomi). Nemokama, nereikia paskyros. Rezultatai priklauso nuo dainos; mono įrašų atskirti nepavyks.",
   modeLocalTitle: "Vietinis režimas (originalus garsas)",
   modeLocalDesc: "Naudojamas originalus garsas be pakeitimų; vokalas nepašalinamas. Nereikia jokios paskyros, API rakto ar papildomų išlaidų.",
   generateLyricsSwitch: "DI dainų tekstai ir laiko žymos (Gemini)",

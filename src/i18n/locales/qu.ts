@@ -17,6 +17,8 @@ export const qu: Partial<TranslationStrings> = {
   rename: "Sutinta tikray",
   setupTitle: "Studio Wakichiy",
   separationModeLabel: "Takita Rakiyta Akllay",
+  modePhaseTitle: "Karaoke Mode (takiyta pisiyachiy)",
+  modePhaseDesc: "Takiytawan instrumentaltaqa kikillayki apaykachanaykipi rak'in (mid/side ñanpi, bass nisqaqa puchunmi). Mana qullqiyuq, mana cuenta kanchu. Takimanta rikukun; mono nisqa grabacionkunataqa manam rak'iyta atinchu.",
   modeLocalTitle: "Kikinmanta Ruwana (Pichqaq Taki)",
   modeLocalDesc: "Kikin takillatan apaykachakun, manam takiqkunaqa qullusqachu kanku. Manam imapas mañakunchu, nitaq qullqipas manam kanchu.",
   generateLyricsSwitch: "AI Qillqakuna & Pacha (Gemini)",

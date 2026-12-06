@@ -17,6 +17,8 @@ export const et: Partial<TranslationStrings> = {
   rename: "Nimeta ümber",
   setupTitle: "Stuudio ettevalmistus",
   separationModeLabel: "Vali vokaali eraldamine",
+  modePhaseTitle: "Karaokerežiim (vokaali vähendamine)",
+  modePhaseDesc: "Eraldab vokaali ja instrumentaalmuusika otse sinu seadmes (kesk-/küljemeetod, bass säilitatakse). Tasuta, kontot pole vaja. Tulemused sõltuvad laulust; monosalvestisi ei saa eraldada.",
   modeLocalTitle: "Kohalik režiim (originaalheli)",
   modeLocalDesc: "Kasutab originaalheli muutmata kujul; vokaali ei eemaldata. See režiim ei vaja kontot ega API-võtit ning on tasuta.",
   generateLyricsSwitch: "AI laulusõnad ja ajatemplid (Gemini)",

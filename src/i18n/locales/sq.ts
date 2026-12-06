@@ -17,6 +17,8 @@ export const sq: Partial<TranslationStrings> = {
   rename: "Riemërto",
   setupTitle: "Përgatitja e studios",
   separationModeLabel: "Zgjidh ndarjen e vokalit",
+  modePhaseTitle: "Modaliteti Karaoke (zvogëlimi i vokalit)",
+  modePhaseDesc: "Ndani vokalin nga instrumentali direkt në pajisjen tuaj (metoda mid/side, basi ruhet). Falas, pa llogari. Rezultatet varen nga kënga; regjistrimet mono nuk mund të ndahen.",
   modeLocalTitle: "Modaliteti lokal (Audio origjinale)",
   modeLocalDesc: "Përdor audion origjinale pa ndryshime; vokali nuk hiqet. Pa llogari, pa çelës API për këtë modalitet dhe pa kosto.",
   generateLyricsSwitch: "Teksti dhe kohëvulosja me AI (Gemini)",

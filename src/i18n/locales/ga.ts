@@ -17,6 +17,8 @@ export const ga: Partial<TranslationStrings> = {
   rename: "Athainmnigh",
   setupTitle: "Ullmhúchán an Stiúideo",
   separationModeLabel: "Roghnaigh Scaradh Guth",
+  modePhaseTitle: "Mód Karaoke (laghdaigh na guthanna)",
+  modePhaseDesc: "Scarann sé na guthanna ón gceol go díreach ar do ghléas (modh lár/taobh, coinnítear an dord). Saor in aisce, gan aon chuntas. Braitheann na torthaí ar an amhrán; ní féidir taifeadtaí monafónacha a scaradh.",
   modeLocalTitle: "Mód Áitiúil (Fuaim Bhunaidh)",
   modeLocalDesc: "Úsáidtear an fhuaim bhunaidh gan athrú; ní bhaintear na guthanna. Níl gá le cuntas ná eochair API don mhód seo agus níl aon chostas ag baint leis.",
   generateLyricsSwitch: "Liricí & Amlínte AI (Gemini)",
