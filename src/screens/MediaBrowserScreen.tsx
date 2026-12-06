@@ -194,24 +194,25 @@ export const MediaBrowserScreen: React.FC = () => {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>🎬 {t.mediaTitle}</Text>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('Library')}
-            style={[styles.headerBtn, { backgroundColor: colors.accent }]}
-          >
-            <Text style={{ color: colors.accentText, fontWeight: '800', fontSize: 13 }}>
-              🎤 {t.mediaOpenStudio}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('Settings')}
-            style={[styles.headerBtn, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }]}
-          >
-            <Text style={{ fontSize: 16 }}>⚙️</Text>
-          </TouchableOpacity>
-        </View>
+        <Text numberOfLines={1} style={[styles.title, { color: colors.textPrimary }]}>
+          🎬 {t.mediaTitle}
+        </Text>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('Settings')}
+          style={[styles.headerBtn, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }]}
+        >
+          <Text style={{ fontSize: 16 }}>⚙️</Text>
+        </TouchableOpacity>
       </View>
+
+      <TouchableOpacity
+        onPress={() => navigation.navigate('Library')}
+        style={[styles.studioBtn, { backgroundColor: colors.accent }]}
+      >
+        <Text style={{ color: colors.accentText, fontWeight: '800', fontSize: 15 }}>
+          🎤 {t.mediaOpenStudio}
+        </Text>
+      </TouchableOpacity>
 
       <TextInput
         value={query}
@@ -228,10 +229,11 @@ export const MediaBrowserScreen: React.FC = () => {
         {chip(t.mediaTabAll, filter === 'all', () => setFilter('all'))}
         {chip(`🎵 ${t.mediaTabAudio}`, filter === 'audio', () => setFilter('audio'))}
         {chip(`🎬 ${t.mediaTabVideo}`, filter === 'video', () => setFilter('video'))}
-        <View style={{ flex: 1 }} />
-        {chip(sort === 'date' ? t.mediaSortDate : t.mediaSortName, false, () =>
-          setSort(sort === 'date' ? 'name' : 'date')
-        )}
+        <View style={{ marginLeft: 'auto' }}>
+          {chip(sort === 'date' ? t.mediaSortDate : t.mediaSortName, false, () =>
+            setSort(sort === 'date' ? 'name' : 'date')
+          )}
+        </View>
       </View>
 
       {!allowed ? (
@@ -278,7 +280,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 10,
   },
-  title: { fontSize: 22, fontWeight: '800' },
+  title: { fontSize: 22, fontWeight: '800', flexShrink: 1 },
   headerBtn: {
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -294,7 +296,14 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     fontSize: 15,
   },
-  chips: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
+  studioBtn: {
+    marginHorizontal: 16,
+    marginBottom: 10,
+    paddingVertical: 12,
+    borderRadius: 14,
+    alignItems: 'center',
+  },
   chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, borderWidth: 1 },
   row: {
     flexDirection: 'row',
