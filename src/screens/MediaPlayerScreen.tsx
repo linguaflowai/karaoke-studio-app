@@ -100,7 +100,6 @@ export const MediaPlayerScreen: React.FC = () => {
           style={{ width: '100%', height: '100%' }}
           contentFit="contain"
           nativeControls
-          allowsFullscreen={false}
         />
         {landscape ? (
           <TouchableOpacity onPress={() => setLandscape(false)} style={styles.exitBtn} hitSlop={8}>
