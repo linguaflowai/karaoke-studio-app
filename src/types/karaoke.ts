@@ -32,11 +32,11 @@ export interface AudioTrackSet {
   /** Gibt an, ob eine echte isolierte Gesangsspur existiert (true) oder die Originalspur als Stimmhilfe dient (false) */
   hasIsolatedVocals: boolean;
   /**
-   * Wie die Spuren entstanden sind: 'midside' (Mitte/Seite mit Bass), 'mono' (Mono-Datei),
+   * Wie die Spuren entstanden sind: 'spectral' (Spektral-Maske), 'midside' (Mitte/Seite mit Bass, aeltere Projekte), 'mono' (Mono-Datei),
    * 'phase' (aeltere Projekte, reine Phasenausloeschung) oder 'copy' (unveraenderte Kopien).
    * Fehlt bei aelteren Projekten.
    */
-  stemMethod?: 'midside' | 'mono' | 'phase' | 'copy';
+  stemMethod?: 'spectral' | 'midside' | 'mono' | 'phase' | 'copy';
 }
 
 export interface MixerSettings {
