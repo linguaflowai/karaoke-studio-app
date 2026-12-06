@@ -14,6 +14,8 @@ import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
+import android.content.ContentUris
+import android.provider.MediaStore
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -723,6 +725,21 @@ class KaraokeExportModule : Module() {
       }
     }
 
+    AsyncFunction("listMedia") { promise: Promise ->
+      val context = appContext.reactContext
+      if (context == null) {
+        promise.reject("ERR_NO_CONTEXT", "Kein Android-Kontext verfuegbar", null)
+      } else {
+        Thread {
+          try {
+            promise.resolve(queryMedia(context))
+          } catch (e: Exception) {
+            promise.reject("ERR_MEDIA", e.message ?: "Medien konnten nicht gelesen werden", e)
+          }
+        }.start()
+      }
+    }
+
     AsyncFunction("separateAudioStems") { inputUri: String, instrumentalOutUri: String, vocalsOutUri: String, promise: Promise ->
       val context = appContext.reactContext
       if (context == null) {
@@ -774,6 +791,49 @@ class KaraokeExportModule : Module() {
       return Pair(width, height)
     } finally {
       retriever.release()
+    }
+  }
+
+  /** Listet Audio- und Videodateien des Geraets (MediaStore) als JSON-Text. */
+  private fun queryMedia(context: Context): String {
+    val result = JSONArray()
+    addMedia(context, result, MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, "audio")
+    addMedia(context, result, MediaStore.Video.Media.EXTERNAL_CONTENT_URI, "video")
+    return result.toString()
+  }
+
+  private fun addMedia(context: Context, target: JSONArray, base: Uri, kind: String) {
+    val projection = if (kind == "audio") {
+      arrayOf("_id", "_display_name", "duration", "_size", "date_added", "artist")
+    } else {
+      arrayOf("_id", "_display_name", "duration", "_size", "date_added")
+    }
+    val cursor = context.contentResolver.query(
+      base, projection, "duration > ?", arrayOf("5000"), "date_added DESC"
+    ) ?: return
+    cursor.use { c ->
+      val idCol = c.getColumnIndexOrThrow("_id")
+      val nameCol = c.getColumnIndexOrThrow("_display_name")
+      val durCol = c.getColumnIndexOrThrow("duration")
+      val sizeCol = c.getColumnIndexOrThrow("_size")
+      val addedCol = c.getColumnIndexOrThrow("date_added")
+      val artistCol = if (kind == "audio") c.getColumnIndex("artist") else -1
+      var count = 0
+      while (c.moveToNext() && count < 5000) {
+        val id = c.getLong(idCol)
+        val item = JSONObject()
+        item.put("id", "$kind-$id")
+        item.put("kind", kind)
+        item.put("uri", ContentUris.withAppendedId(base, id).toString())
+        item.put("name", c.getString(nameCol) ?: "")
+        item.put("durationMs", c.getLong(durCol))
+        item.put("size", c.getLong(sizeCol))
+        item.put("added", c.getLong(addedCol))
+        val artist = if (artistCol >= 0) c.getString(artistCol) else null
+        item.put("artist", if (artist == null || artist == "<unknown>") "" else artist)
+        target.put(item)
+        count++
+      }
     }
   }
 
