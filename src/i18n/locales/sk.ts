@@ -17,6 +17,8 @@ export const sk: Partial<TranslationStrings> = {
   rename: "Premenovať",
   setupTitle: "Príprava štúdia",
   separationModeLabel: "Vyber oddelenie vokálov",
+  modePhaseTitle: "Karaoke režim (potlačenie spevu)",
+  modePhaseDesc: "Oddeľuje spev od hudobného sprievodu priamo vo vašom zariadení (metóda mid/side, basy zostávajú zachované). Zadarmo, bez nutnosti účtu. Výsledky závisia od konkrétnej skladby; mono nahrávky nie je možné rozdeliť.",
   modeLocalTitle: "Lokálny režim (pôvodný zvuk)",
   modeLocalDesc: "Použije pôvodný zvuk bez zmeny; vokály sa neodstránia. Pre tento režim nie je potrebný žiadny účet, API kľúč ani poplatky.",
   generateLyricsSwitch: "AI texty a časové značky (Gemini)",

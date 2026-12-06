@@ -17,6 +17,8 @@ export const zu: Partial<TranslationStrings> = {
   rename: "Qamba kabusha",
   setupTitle: "Ukulungiselela Isitudiyo",
   separationModeLabel: "Khetha Ukuhlukaniswa Kwezwi",
+  modePhaseTitle: "Imodi ye-Karaoke (nciphisa amazwi)",
+  modePhaseDesc: "Ihlukanisa amazwi nengoma ngqo ocingweni lwakho (indlela ye-mid/side, ibhesi liyagcinwa). Kumahhala, akukho akhawunti edingekayo. Imiphumela incike engomeni; okuqoshiwe kwe-mono akukwazi ukuhlukaniswa.",
   modeLocalTitle: "Imodi Yendawo (Umsindo Wangempela)",
   modeLocalDesc: "Isebenzisa umsindo wangempela ungashintshile; amazwi awasuswa. Ayikho i-akhawunti, akukho ukhiye we-API odingekayo kule modi futhi ayikho izindleko.",
   generateLyricsSwitch: "Amagama Amaculo ne-AI (Gemini)",

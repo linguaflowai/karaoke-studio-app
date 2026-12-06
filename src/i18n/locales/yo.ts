@@ -17,6 +17,8 @@ export const yo: Partial<TranslationStrings> = {
   rename: "Sọ ní orúkọ míràn",
   setupTitle: "Ìgbáradì Ilé-Iṣẹ́",
   separationModeLabel: "Yan Ìyapa Ohùn",
+  modePhaseTitle: "Ipo Karaoke (dinku ohun orin)",
+  modePhaseDesc: "O n ya ohun orin kuro ninu ohun elo orin taara lori ẹ̀rọ rẹ (ọna mid/side, a n ṣetọju baasi). Òfẹ́ ni, ko si nilo akọọlẹ. Abajade da lori orin náa; a ko le ya awọn orin ti o jẹ mono.",
   modeLocalTitle: "Ìpò Agbègbè (Ohùn Àtilẹ̀wá)",
   modeLocalDesc: "Lo ohùn àtilẹ̀wá bí ó ṣe wà; a kò yọ ohùn kúrò. Kò ní àkọọ́lẹ̀, kò ní bọtini API fún ìpò yìí, kò sì sí owó.",
   generateLyricsSwitch: "Àwọn Ọ̀rọ̀ Orin AI & Àkókò (Gemini)",

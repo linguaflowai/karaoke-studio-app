@@ -17,6 +17,8 @@ export const af: Partial<TranslationStrings> = {
   rename: "Hernoem",
   setupTitle: "Ateljeevoorbereiding",
   separationModeLabel: "Kies stem-skeiding",
+  modePhaseTitle: "Karaokemodus (verlaag stemme)",
+  modePhaseDesc: "Skei stemme en instrumentale direk op jou toestel (mid/sy-metode, bas word behou). Gratis, geen rekening nodig nie. Resultate hang van die liedjie af; mono-opnames kan nie geskei word nie.",
   modeLocalTitle: "Plaaslike modus (Oorspronklike oudio)",
   modeLocalDesc: "Gebruik die oorspronklike oudio onveranderd; stemme word nie verwyder nie. Geen rekening, geen API-sleutel vir hierdie modus en geen koste nie.",
   generateLyricsSwitch: "KI-liedjietekste & Tydstempels (Gemini)",

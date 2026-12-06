@@ -17,6 +17,8 @@ export const sw: Partial<TranslationStrings> = {
   rename: "Badilisha Jina",
   setupTitle: "Maandalizi ya Studio",
   separationModeLabel: "Chagua Kutenganisha Sauti ya Kuimba",
+  modePhaseTitle: "Hali ya Karaoke (punguza sauti ya mwimbaji)",
+  modePhaseDesc: "Inatenganisha sauti ya mwimbaji na ala moja kwa moja kwenye kifaa chako (kwa kutumia mbinu ya mid/side, besi inabaki). Ni bure, haihitaji akaunti. Matokeo yanategemea wimbo; rekodi za mono haziwezi kutenganishwa.",
   modeLocalTitle: "Hali ya Kawaida (Sauti Halisi)",
   modeLocalDesc: "Inatumia sauti halisi bila kubadilishwa; sauti za kuimba hazitolewi. Haina akaunti, haihitaji ufunguo wa API kwa hali hii na haina gharama.",
   generateLyricsSwitch: "Maneno ya Nyimbo na Nyakati za AI (Gemini)",

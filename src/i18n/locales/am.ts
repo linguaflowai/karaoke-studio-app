@@ -17,6 +17,8 @@ export const am: Partial<TranslationStrings> = {
   rename: "እንደገና ሰይም",
   setupTitle: "የስቱዲዮ ዝግጅት",
   separationModeLabel: "የድምጽ መለያየትን ይምረጡ",
+  modePhaseTitle: "የካራኦኬ ሁነታ (የድምፅ መቀነሻ)",
+  modePhaseDesc: "ድምፅን እና የሙዚቃ መሳሪያዎችን በቀጥታ በስልክዎ ይለያል (የመሃል/ጎን ዘዴ፣ ባስ ድምፅ ይቀራል።) ነፃ ነው፣ መለያ አያስፈልግም። ውጤቱ እንደ ዘፈኑ ይለያያል፤ የሞኖ ቅጂዎችን መለየት አይቻልም።",
   modeLocalTitle: "የአካባቢ ሁነታ (ዋና ድምጽ)",
   modeLocalDesc: "ዋናውን ድምጽ ሳይለወጥ ይጠቀማል፤ ድምጾች አይወገዱም። ለዚህ ሁነታ መለያም ሆነ የ API ቁልፍ አያስፈልግም፣ ምንም ወጪ የለውም።",
   generateLyricsSwitch: "የ AI ግጥሞች እና የጊዜ ማህተሞች (Gemini)",

@@ -17,6 +17,8 @@ export const he: Partial<TranslationStrings> = {
   rename: "שינוי שם",
   setupTitle: "הכנת הסטודיו",
   separationModeLabel: "בחר הפרדת קולות",
+  modePhaseTitle: "מצב קריוקי (הפחתת שירה)",
+  modePhaseDesc: "מפריד שירה ומוזיקה ישירות במכשיר שלך (שיטת Mid/Side, הבס נשמר). חינם, ללא צורך בחשבון. התוצאות תלויות בשיר; לא ניתן להפריד הקלטות מונו.",
   modeLocalTitle: "מצב מקומי (אודיו מקורי)",
   modeLocalDesc: "שימוש באודיו המקורי ללא שינוי; הקולות אינם מוסרים. אין צורך בחשבון, אין צורך במפתח API למצב זה ואין עלות.",
   generateLyricsSwitch: "מילים ותזמונים ב-AI (Gemini)",

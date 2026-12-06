@@ -17,6 +17,8 @@ export const sl: Partial<TranslationStrings> = {
   rename: "Preimenuj",
   setupTitle: "Priprava studia",
   separationModeLabel: "Izberi ločevanje vokalov",
+  modePhaseTitle: "Karaoke način (zmanjšanje vokala)",
+  modePhaseDesc: "Neposredno v vaši napravi loči vokal od instrumentalne spremljave (metoda mid/side, nizki toni se ohranijo). Brezplačno, brez prijave. Rezultati so odvisni od pesmi; mono posnetkov ni mogoče ločiti.",
   modeLocalTitle: "Lokalni način (izviren zvok)",
   modeLocalDesc: "Uporablja nespremenjen izviren zvok; vokali niso odstranjeni. Za ta način ne potrebuješ računa ali API ključa in je brezplačen.",
   generateLyricsSwitch: "Besedila in časovni žigi z umetno inteligenco (Gemini)",
