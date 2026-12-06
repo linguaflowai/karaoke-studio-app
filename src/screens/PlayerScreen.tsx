@@ -344,6 +344,8 @@ export const PlayerScreen: React.FC = () => {
         highlightColor: colors.lyricActive,
         instrumentalVolume: project.mixer.instrumentalVolume,
         vocalAssistVolume: project.mixer.vocalAssistVolume,
+        instrumentalUri: project.tracks.instrumentalUri,
+        vocalsUri: project.tracks.vocalsUri,
         stemMethod:
           project.tracks.stemMethod ??
           (project.tracks.hasIsolatedVocals ? 'phase' : 'copy'),
