@@ -5,7 +5,7 @@ import { loadKaraokeExportNative } from '../video/nativeModule';
 export interface StemResult {
   instrumentalUri: string;
   vocalsUri: string;
-  /** true = Stereo-Datei wurde per Mitte/Seite-Verfahren getrennt */
+  /** true = Stereo-Datei wurde per Spektral-Verfahren getrennt */
   separated: boolean;
   method: NonNullable<AudioTrackSet['stemMethod']>;
 }
@@ -23,7 +23,7 @@ export const createStems = async (
     const instrumentalUri = `${projectDir}instrumental_stem.wav`;
     const vocalsUri = `${projectDir}vocals_stem.wav`;
     const method = await native.separateAudioStems(originalUri, instrumentalUri, vocalsUri);
-    return { instrumentalUri, vocalsUri, separated: method === 'midside', method };
+    return { instrumentalUri, vocalsUri, separated: method === 'spectral', method };
   } catch {
     // Fallback unten: unveraenderte Kopien
   }
