@@ -93,6 +93,9 @@ export const StudioSetupScreen: React.FC = () => {
       vocalsUri = stems.vocalsUri;
       hasIsolatedVocals = stems.separated;
       stemMethod = stems.method;
+      if (stems.note) {
+        Alert.alert(t.appName, `${t.aiFallbackMsg}\n\n${stems.note}`);
+      }
       if (stems.error) {
         Alert.alert(t.appName, `${t.stemFailedMsg}\n\n${stems.error}`);
       }
