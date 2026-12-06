@@ -54,8 +54,8 @@ import java.nio.ByteOrder
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.roundToInt
-import kotlin.math.sqrt
 
+/** Eine Textzeile mit Startzeit je Wort (alle Zeiten in Millisekunden der Videozeit). */
 private class Cue(
   val start: Long,
   val words: List<String>,
@@ -63,6 +63,10 @@ private class Cue(
   val next: String
 )
 
+/**
+ * Zeichnet den Karaoke-Text als Overlay ueber jedes Videobild.
+ * Die Bitmap hat immer die Groesse des Videobildes, damit sie 1:1 darueber liegt.
+ */
 private class CaptionOverlay(
   private val cues: List<Cue>,
   private val frameWidth: Int,
@@ -78,6 +82,7 @@ private class CaptionOverlay(
   private val bottomMargin = unit * 0.07f
 
   private val empty: Bitmap = Bitmap.createBitmap(frameWidth, frameHeight, Bitmap.Config.ARGB_8888)
+  // Zwei Puffer im Wechsel, damit nicht fuer jede Aenderung neuer Speicher noetig ist
   private val buffers: Array<Bitmap> = arrayOf(
     Bitmap.createBitmap(frameWidth, frameHeight, Bitmap.Config.ARGB_8888),
     Bitmap.createBitmap(frameWidth, frameHeight, Bitmap.Config.ARGB_8888)
@@ -91,6 +96,7 @@ private class CaptionOverlay(
     val index = findCue(t)
     if (index < 0) return showEmpty()
     val cue = cues[index]
+    // Nach der letzten Zeile den Text nach einigen Sekunden ausblenden
     val lastWordStart = if (cue.wordStarts.isNotEmpty()) cue.wordStarts.last() else cue.start
     if (index == cues.size - 1 && t > lastWordStart + 6000L) return showEmpty()
 
@@ -195,22 +201,35 @@ private class CaptionOverlay(
     canvas.restore()
   }
 }
+
+/** Grenzfrequenz des Tiefpasses, der den Bass in der Instrumentalspur erhaelt (Hz). */
 private const val BASS_CUTOFF_HZ = 120.0
+
+/** Lautstaerke der Instrumentalspur bei Mono-Dateien (gedaempftes Original). */
 private const val MONO_INSTRUMENTAL_GAIN = 0.3f
 
 private fun lowPassAlpha(sampleRate: Int): Float =
   (1.0 - exp(-2.0 * PI * BASS_CUTOFF_HZ / sampleRate.toDouble())).toFloat()
 
-private fun clampToShort(value: Float): Short =
+internal fun clampToShort(value: Float): Short =
   value.roundToInt().coerceIn(-32768, 32767).toShort()
 
+/**
+ * Mischt beim Export den Originalton genau so, wie der Player die beiden Spuren mischt.
+ *
+ * stems = "midside": Instrumental = S + low, Stimme = M - low
+ *     (M = (L+R)/2, S = (L-R)/2, low = Tiefpass(M));  Ausgabe = a*S + b*M + (a-b)*low
+ * stems = "phase":   wie midside ohne Bass-Anteil (aeltere Projekte)
+ * stems = "mono":    Gewicht a*0.3 + b
+ * stems = "copy":    Gewicht a + b
+ */
 private class MixProcessor(
   private val instGain: Float,
   private val vocGain: Float,
   private val stems: String
 ) : BaseAudioProcessor() {
 
-  private var mode = 0
+  private var mode = 0 // 0 = durchreichen, 1 = Mitte/Seite, 2 = Lautstaerke
   private var gain = 1f
   private var alpha = 0f
   private var low = 0f
@@ -255,7 +274,8 @@ private class MixProcessor(
   }
 }
 
-private class WavWriter(path: String) {
+/** Schreibt 16-Bit-PCM als WAV-Datei; die Kopfdaten werden am Ende nachgetragen. */
+internal class WavWriter(path: String) {
   private val file = RandomAccessFile(path, "rw")
   private var dataBytes = 0L
 
@@ -297,7 +317,8 @@ private class WavWriter(path: String) {
   }
 }
 
-private class Fft(private val n: Int) {
+/** Einfache FFT (Radix-2) fuer die Spektral-Trennung. */
+internal class Fft(private val n: Int) {
   private val cosT = FloatArray(n / 2)
   private val sinT = FloatArray(n / 2)
   private val rev = IntArray(n)
@@ -311,6 +332,7 @@ private class Fft(private val n: Int) {
     for (i in 0 until n) rev[i] = Integer.reverse(i) ushr (32 - bits)
   }
 
+  /** Vorwaerts-FFT (e^-i). Fuer die Rueckrichtung: conj, transform, conj, durch n. */
   fun transform(re: FloatArray, im: FloatArray) {
     for (i in 0 until n) {
       val j = rev[i]
@@ -353,13 +375,23 @@ private class Fft(private val n: Int) {
     }
   }
 }
+
+// Parameter der Spektral-Trennung (Mitten-Entfernung per Zeit-Frequenz-Maske)
 private const val STFT_SIZE = 2048
 private const val STFT_HOP = 512
-private const val MASK_THRESHOLD = 0.14f
-private const val BAND_START_HZ = 95f
-private const val BAND_RAMP_HZ = 45f
-private const val BAND_TOP_HZ = 10000f
+private const val MASK_START = 0.1f // Aehnlichkeit L/R, ab der entfernt wird
+private const val MASK_WIDTH = 0.3f // Bereich bis zur vollstaendigen Entfernung
+private const val MASK_HOLD = 0.7f  // Nachhalten der Entfernung von Frame zu Frame
+private const val BAND_START_HZ = 130f   // darunter bleibt alles (Bass, Kick)
+private const val BAND_RAMP_HZ = 60f
+private const val BAND_TOP_HZ = 9000f    // darueber wird sanft weniger entfernt
 
+/**
+ * Liest die zwischengespeicherten Stereo-Samples (16 Bit, L/R abwechselnd) und schreibt
+ *   Instrumental (Stereo) = Original mit entfernter Mitte
+ *   Stimme (Mono)         = entfernte Mitte
+ * Die Mitte wird pro Frequenz-Bin erkannt: L und R muessen aehnlich laut UND gleichphasig sein.
+ */
 private fun separateSpectral(
   pcmFile: File,
   totalFrames: Long,
@@ -376,7 +408,7 @@ private fun separateSpectral(
   val bandWeight = FloatArray(bins) { k ->
     val hz = k * sampleRate.toFloat() / n
     val low = ((hz - BAND_START_HZ) / BAND_RAMP_HZ).coerceIn(0f, 1f)
-    val high = (1f - (hz - BAND_TOP_HZ) / 5000f * 0.4f).coerceIn(0.6f, 1f)
+    val high = (1f - (hz - BAND_TOP_HZ) / 5000f * 0.6f).coerceIn(0.4f, 1f)
     low * high
   }
 
@@ -394,18 +426,20 @@ private fun separateSpectral(
   val sim = FloatArray(bins)
   val simSmooth = FloatArray(bins)
   val simPrev = FloatArray(bins)
+  val removalPrev = FloatArray(bins)
   val readBuf = ByteArray(hop * 4)
   val instBytes = ByteArray(hop * 4)
   val vocBytes = ByteArray(hop * 2)
-  val norm = 1f / 1.5f
+  val norm = 1f / 1.5f // Summe der quadrierten Hann-Fenster bei 75 % Ueberlappung
 
   RandomAccessFile(pcmFile, "r").use { input ->
     var step = 0L
     var lastPercent = -10
     while (true) {
-      val blockStart = step * hop - (n - hop)
+      val blockStart = step * hop - (n - hop) // Position des ersten Ausgabe-Samples dieses Schritts
       if (blockStart >= totalFrames) break
 
+      // neue Samples einlesen (Rest mit Nullen auffuellen)
       System.arraycopy(inL, hop, inL, 0, n - hop)
       System.arraycopy(inR, hop, inR, 0, n - hop)
       val readPos = step * hop
@@ -426,12 +460,14 @@ private fun separateSpectral(
         }
       }
 
+      // L und R in einer komplexen FFT (L real, R imaginaer)
       for (i in 0 until n) {
         re[i] = inL[i] * window[i]
         im[i] = inR[i] * window[i]
       }
       fft.transform(re, im)
 
+      // Aehnlichkeit pro Bin: 2*Re(L*conj(R)) / (|L|^2 + |R|^2)
       for (k in 0 until bins) {
         val nk = (n - k) % n
         val lr = (re[k] + re[nk]) * 0.5f
@@ -439,49 +475,50 @@ private fun separateSpectral(
         val rr = (im[k] + im[nk]) * 0.5f
         val ri = (re[nk] - re[k]) * 0.5f
         val cross = lr * rr + li * ri
-        val magL = sqrt(lr * lr + li * li)
-        val magR = sqrt(rr * rr + ri * ri)
-        val cosPhase = (cross / (magL * magR + 1e-6f)).coerceIn(0f, 1f)
-        val balance = (2f * magL * magR / (magL * magL + magR * magR + 1e-6f)).coerceIn(0f, 1f)
-        sim[k] = (cosPhase * cosPhase * (0.4f + 0.6f * balance)).coerceIn(0f, 1f)
+        val power = lr * lr + li * li + rr * rr + ri * ri
+        sim[k] = (2f * cross / (power + 1e-6f)).coerceIn(0f, 1f)
       }
       for (k in 0 until bins) {
         var sum = 0f
         var count = 0
-        for (d in -1..1) {
+        for (d in -2..2) {
           val idx = k + d
           if (idx in 0 until bins) {
             sum += sim[idx]
             count++
           }
         }
-        simSmooth[k] = 0.25f * simPrev[k] + 0.75f * (sum / count)
+        simSmooth[k] = 0.5f * simPrev[k] + 0.5f * (sum / count)
         simPrev[k] = simSmooth[k]
       }
 
+      // Maske anwenden und Spektren zusammensetzen
       for (k in 0 until bins) {
         val nk = (n - k) % n
         val lr = (re[k] + re[nk]) * 0.5f
         val li = (im[k] - im[nk]) * 0.5f
         val rr = (im[k] + im[nk]) * 0.5f
         val ri = (re[nk] - re[k]) * 0.5f
-
-        val rawNorm = ((simSmooth[k] - MASK_THRESHOLD) / (1f - MASK_THRESHOLD)).coerceIn(0f, 1f)
-        val removal = (bandWeight[k] * sqrt(rawNorm)).coerceIn(0f, 0.98f)
-
-        val mr = (lr + rr) * 0.5f * removal
-        val mi = (li + ri) * 0.5f * removal
-        val ar = lr - mr
-        val ai = li - mi
-        val br = rr - mr
-        val bi = ri - mi
-
+        val raw = bandWeight[k] * ((simSmooth[k] - MASK_START) / MASK_WIDTH).coerceIn(0f, 1f)
+        val removal = maxOf(raw, removalPrev[k] * MASK_HOLD)
+        removalPrev[k] = removal
+        // Instrumental = Original minus die erkannte Mitte (Seitenanteile bleiben erhalten)
+        val mr0 = (lr + rr) * 0.5f * removal
+        val mi0 = (li + ri) * 0.5f * removal
+        val ar = lr - mr0
+        val ai = li - mi0
+        val br = rr - mr0
+        val bi = ri - mi0
+        // Instrumental links/rechts verpackt: Y = A + i*B (mit Spiegel-Bin)
         yRe[k] = ar - bi
         yIm[k] = ai + br
         if (k != 0 && k != n / 2) {
           yRe[n - k] = ar + bi
           yIm[n - k] = br - ai
         }
+        // Stimme = entfernte Mitte (hermitesch)
+        val mr = (lr + rr) * 0.5f * removal
+        val mi = (li + ri) * 0.5f * removal
         vRe[k] = mr
         vIm[k] = mi
         if (k != 0 && k != n / 2) {
@@ -497,6 +534,7 @@ private fun separateSpectral(
         olaV[i] += vRe[i] * window[i]
       }
 
+      // fertige Samples ausgeben
       var instPos = 0
       var vocPos = 0
       for (i in 0 until hop) {
@@ -535,6 +573,8 @@ private fun separateSpectral(
     }
   }
 }
+
+/** Liest 16-Bit-PCM aus einer eigenen WAV-Datei (44 Byte Kopf) Sample fuer Sample. */
 private class PcmReader(path: String) {
   private val stream = java.io.BufferedInputStream(java.io.FileInputStream(path), 1 shl 16)
   val channels: Int
@@ -569,6 +609,11 @@ private class PcmReader(path: String) {
   }
 }
 
+/**
+ * Export: ersetzt den Ton durch die Mischung der beiden gespeicherten Spuren
+ * (Instrumental Stereo, Stimme Mono) mit den Reglerwerten. Die Eingabe liefert nur den Takt.
+ * Haben Spuren und Video verschiedene Abtastraten (z. B. 44,1 kHz zu 48 kHz), wird linear angepasst.
+ */
 private class StemFileMixProcessor(
   private val instPath: String,
   private val vocPath: String,
@@ -580,6 +625,24 @@ private class StemFileMixProcessor(
   private var voc: PcmReader? = null
   private var channels = 2
   private var fallbackGain = false
+  private var ratio = 1.0
+  private var outIndex = 0L
+  private var srcIndex = 0L
+  private var aL = 0f
+  private var aR = 0f
+  private var aV = 0f
+  private var bL = 0f
+  private var bR = 0f
+  private var bV = 0f
+
+  private fun readFrame(i: PcmReader, v: PcmReader) {
+    aL = bL
+    aR = bR
+    aV = bV
+    bL = i.next()
+    bR = i.next()
+    bV = v.next()
+  }
 
   override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
     if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT) {
@@ -592,7 +655,16 @@ private class StemFileMixProcessor(
     val v = PcmReader(vocPath)
     inst = i
     voc = v
-    fallbackGain = i.sampleRate != inputAudioFormat.sampleRate || channels > 2 || i.channels != 2
+    fallbackGain = channels > 2 || i.channels != 2 || i.sampleRate <= 0
+    ratio = i.sampleRate.toDouble() / inputAudioFormat.sampleRate
+    outIndex = 0L
+    srcIndex = 0L
+    aL = 0f; aR = 0f; aV = 0f
+    bL = 0f; bR = 0f; bV = 0f
+    if (!fallbackGain) {
+      readFrame(i, v) // a = 0, b = Frame 0
+      readFrame(i, v) // a = Frame 0, b = Frame 1
+    }
     return inputAudioFormat
   }
 
@@ -606,9 +678,17 @@ private class StemFileMixProcessor(
         for (c in 0 until channels) out.putShort(clampToShort(inputBuffer.getShort().toFloat() * g))
       } else {
         for (c in 0 until channels) inputBuffer.getShort()
-        val il = i.next()
-        val ir = i.next()
-        val vv = v.next()
+        val target = outIndex * ratio
+        val base = target.toLong()
+        while (srcIndex < base) {
+          readFrame(i, v)
+          srcIndex++
+        }
+        val frac = (target - base).toFloat()
+        val il = aL + (bL - aL) * frac
+        val ir = aR + (bR - aR) * frac
+        val vv = aV + (bV - aV) * frac
+        outIndex++
         if (channels == 1) {
           out.putShort(clampToShort(instGain * (il + ir) * 0.5f + vocGain * vv))
         } else {
@@ -648,10 +728,11 @@ class KaraokeExportModule : Module() {
       if (context == null) {
         promise.reject("ERR_NO_CONTEXT", "Kein Android-Kontext verfuegbar", null)
       } else {
+        // Dekodieren dauert einige Sekunden: eigener Thread
         Thread {
           try {
-            val method = separateStemsBlocking(context, inputUri, pathOf(instrumentalOutUri), pathOf(vocalsOutUri))
-            promise.resolve(method)
+            val result = separateStemsBlocking(context, inputUri, pathOf(instrumentalOutUri), pathOf(vocalsOutUri))
+            promise.resolve(result)
           } catch (e: Exception) {
             promise.reject("ERR_SEPARATE", e.message ?: "Trennung fehlgeschlagen", e)
           }
@@ -696,10 +777,14 @@ class KaraokeExportModule : Module() {
     }
   }
 
+  private fun resultJson(method: String, note: String): String =
+    JSONObject().put("method", method).put("note", note).toString()
+
   private fun emitProgress(value: Int) {
     try {
       sendEvent("onProgress", mapOf("progress" to value))
     } catch (ignored: Exception) {
+      // Fortschritt ist nur Anzeige
     }
   }
 
@@ -709,7 +794,10 @@ class KaraokeExportModule : Module() {
     val file = File(path)
     file.parentFile?.mkdirs()
     if (file.exists()) file.delete()
-  }  private fun runTransform(
+  }
+
+  /** Startet einen Transformer-Lauf auf dem Hauptthread und meldet Fortschritt, Ende oder Fehler. */
+  private fun runTransform(
     context: Context,
     item: EditedMediaItem,
     outputPath: String,
@@ -766,6 +854,13 @@ class KaraokeExportModule : Module() {
     }
   }
 
+  /**
+   * Dekodiert die Datei zu PCM (in eine Zwischendatei) und erzeugt zwei WAV-Spuren:
+   *   Stereo: Spektral-Trennung (siehe separateSpectral): Instrumental Stereo, Stimme Mono.
+   *   Mono:   Stimme = Original, Instrumental = gedaempftes Original (beide Mono).
+   * Rueckgabe (JSON-Text): {"method": "ai" | "spectral" | "mono", "note": "..."}.
+   * Mit eingebautem KI-Modell wird zuerst dieses benutzt, bei Fehlern das Spektralverfahren.
+   */
   private fun separateStemsBlocking(
     context: Context,
     inputUri: String,
@@ -777,6 +872,7 @@ class KaraokeExportModule : Module() {
     var instWriter: WavWriter? = null
     var vocWriter: WavWriter? = null
     var finished = false
+    var note = ""
     val tempFile = File(instrumentalPath + ".tmp")
     try {
       extractor.setDataSource(context, Uri.parse(inputUri), null)
@@ -799,7 +895,7 @@ class KaraokeExportModule : Module() {
       var sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
       var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
       var isFloat = false
-      var storedChannels = 0
+      var storedChannels = 0 // 1 oder 2: so wurde die Zwischendatei geschrieben
       var totalFrames = 0L
 
       val decoder = MediaCodec.createDecoderByType(mimeType)
@@ -813,7 +909,8 @@ class KaraokeExportModule : Module() {
       var inputDone = false
       var outputDone = false
       var lastPercent = -10
-            while (!outputDone) {
+
+      while (!outputDone) {
         if (!inputDone) {
           val inIndex = decoder.dequeueInputBuffer(10000)
           if (inIndex >= 0) {
@@ -883,12 +980,53 @@ class KaraokeExportModule : Module() {
       temp.close()
       if (totalFrames <= 0L || storedChannels == 0) throw IllegalStateException("Tonspur ist leer")
 
+      if (storedChannels == 2) {
+        if (aiModelAvailable(context)) {
+          var resampled: File? = null
+          try {
+            val config = readAiConfig(context) ?: throw IllegalStateException("Modell-Konfiguration fehlt")
+            var aiFile = tempFile
+            var aiFrames = totalFrames
+            if (sampleRate != AI_MODEL_RATE) {
+              val target = File(instrumentalPath + ".44k.tmp")
+              resampled = target
+              aiFrames = resampleStereoPcm(tempFile, totalFrames, sampleRate, AI_MODEL_RATE, target)
+              aiFile = target
+            }
+            val aiInst = WavWriter(instrumentalPath)
+            instWriter = aiInst
+            val aiVoc = WavWriter(vocalsPath)
+            vocWriter = aiVoc
+            AiVocalSeparator(context, config).run(aiFile, aiFrames, aiInst, aiVoc) { p ->
+              emitProgress(50 + p / 2)
+            }
+            aiInst.finish(AI_MODEL_RATE, 2)
+            aiVoc.finish(AI_MODEL_RATE, 1)
+            finished = true
+            return resultJson("ai", "")
+          } catch (e: Throwable) {
+            note = (e.message ?: e.javaClass.simpleName).take(300)
+            instWriter?.abort()
+            vocWriter?.abort()
+            instWriter = null
+            vocWriter = null
+            File(instrumentalPath).delete()
+            File(vocalsPath).delete()
+          } finally {
+            resampled?.delete()
+          }
+        } else {
+          note = "no_model"
+        }
+      }
+
       val vocOut = WavWriter(vocalsPath)
       vocWriter = vocOut
       val instOut = WavWriter(instrumentalPath)
       instWriter = instOut
 
       if (storedChannels == 1) {
+        // Mono: Stimme = Original, Instrumental = gedaempftes Original
         java.io.BufferedInputStream(java.io.FileInputStream(tempFile), 1 shl 16).use { input ->
           val buffer = ByteArray(8192)
           val instBuffer = ByteArray(8192)
@@ -911,7 +1049,7 @@ class KaraokeExportModule : Module() {
         instOut.finish(sampleRate, 1)
         vocOut.finish(sampleRate, 1)
         finished = true
-        return "mono"
+        return resultJson("mono", "")
       }
 
       separateSpectral(tempFile, totalFrames, sampleRate, instOut, vocOut) { p ->
@@ -920,7 +1058,7 @@ class KaraokeExportModule : Module() {
       instOut.finish(sampleRate, 2)
       vocOut.finish(sampleRate, 1)
       finished = true
-      return "spectral"
+      return resultJson("spectral", note)
     } finally {
       try {
         codec?.stop()
@@ -966,7 +1104,7 @@ class KaraokeExportModule : Module() {
     val overlayEffect = OverlayEffect(ImmutableList.of<TextureOverlay>(overlay))
     val videoEffects: List<Effect> = listOf(overlayEffect)
     val audioProcessors: List<AudioProcessor> =
-      if (stems == "spectral" && instPath.isNotEmpty() && vocPath.isNotEmpty()) {
+      if ((stems == "spectral" || stems == "ai") && instPath.isNotEmpty() && vocPath.isNotEmpty()) {
         listOf(StemFileMixProcessor(pathOf(instPath), pathOf(vocPath), instGain, vocGain))
       } else {
         listOf(MixProcessor(instGain, vocGain, stems))
@@ -986,5 +1124,3 @@ class KaraokeExportModule : Module() {
     )
   }
 }
-
-  
