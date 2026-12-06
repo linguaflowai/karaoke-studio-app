@@ -39,7 +39,7 @@ jobs:
           DIM_F: ${{ vars.VOCAL_DIM_F || '3072' }}
           DIM_T: ${{ vars.VOCAL_DIM_T || '256' }}
           COMPENSATE: ${{ vars.VOCAL_COMPENSATE || '1.021' }}
-          PRIMARY: ${{ vars.VOCAL_PRIMARY || 'auto' }}
+          PRIMARY: ${{ vars.VOCAL_PRIMARY || 'vocals' }}
         run: |
           ASSETS=modules/karaoke-export/android/src/main/assets
           mkdir -p "$ASSETS"
