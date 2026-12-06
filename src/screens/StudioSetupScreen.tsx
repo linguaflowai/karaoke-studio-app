@@ -93,6 +93,9 @@ export const StudioSetupScreen: React.FC = () => {
       vocalsUri = stems.vocalsUri;
       hasIsolatedVocals = stems.separated;
       stemMethod = stems.method;
+      if (stems.error) {
+        Alert.alert(t.appName, `${t.stemFailedMsg}\n\n${stems.error}`);
+      }
 
       let lyrics: LrcLine[] = [];
       let detectedLanguage: string = locale;

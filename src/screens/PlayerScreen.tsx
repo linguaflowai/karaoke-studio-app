@@ -29,6 +29,7 @@ import {
   saveProject,
 } from '../storage/projectRepository';
 import { exportBurnedVideo } from '../services/video/karaokeVideoExport';
+import { createStems } from '../services/audio/stemSeparation';
 import { useTheme } from '../theme/ThemeContext';
 import { useI18n } from '../i18n/I18nContext';
 import { AudioVisualizer } from '../components/AudioVisualizer';
@@ -188,6 +189,7 @@ export const PlayerScreen: React.FC = () => {
   const [videoSeekTriggerMs, setVideoSeekTriggerMs] = useState<number | null>(null);
   const [exporting, setExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState(0);
+  const [recreatingStems, setRecreatingStems] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
 
   // Vollbild: Querformat erzwingen, Kopfzeile ausblenden; beim Verlassen zurueck auf Hochformat
@@ -325,6 +327,41 @@ export const PlayerScreen: React.FC = () => {
     }
 
     await saveProject(nextProject);
+  };
+
+  const handleRecreateStems = async () => {
+    if (!project || recreatingStems) return;
+    setRecreatingStems(true);
+    try {
+      const projectDir = await getProjectDirectory(project.id);
+      const stems = await createStems(project.tracks.originalUri, projectDir);
+      if (stems.error) {
+        Alert.alert(t.appName, `${t.stemFailedMsg}\n\n${stems.error}`);
+        return;
+      }
+      const updated = {
+        ...project,
+        tracks: {
+          ...project.tracks,
+          instrumentalUri: stems.instrumentalUri,
+          vocalsUri: stems.vocalsUri,
+          hasIsolatedVocals: stems.separated,
+          stemMethod: stems.method,
+        },
+        updatedAt: Date.now(),
+      };
+      await saveProject(updated);
+      if (!stems.separated) {
+        Alert.alert(t.appName, t.noStemsHint);
+      } else {
+        Alert.alert(t.appName, t.stemsRecreatedMsg);
+      }
+      navigation.replace('Player', { projectId: project.id });
+    } catch (e) {
+      Alert.alert(t.appName, e instanceof Error ? e.message : String(e));
+    } finally {
+      setRecreatingStems(false);
+    }
   };
 
   const handleExportVideo = async () => {
@@ -487,6 +524,26 @@ export const PlayerScreen: React.FC = () => {
 
         <MixerPanel mixer={project.mixer} onChangeMixer={handleMixerChange} />
 
+        {!project.tracks.hasIsolatedVocals ? (
+          <View
+            style={[
+              styles.stemHint,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <Text style={{ color: colors.textSecondary, fontSize: 12, flex: 1 }}>
+              {t.noStemsHint}
+            </Text>
+            <StudioButton
+              variant="secondary"
+              icon="🔁"
+              label={t.recreateStemsBtn}
+              loading={recreatingStems}
+              onPress={handleRecreateStems}
+            />
+          </View>
+        ) : null}
+
         <View style={styles.bottomActions}>
           <StudioButton
             variant="secondary"
@@ -524,6 +581,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#000000',
   },
   video: { width: '100%', height: '100%' },
+  stemHint: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
   fullscreenRoot: { flex: 1, backgroundColor: '#000000' },
   videoFullscreen: { flex: 1, backgroundColor: '#000000' },
   fullscreenBtn: {
