@@ -27,6 +27,21 @@ export interface TranslationStrings {
   modePhaseTitle: string;
   modePhaseDesc: string;
   stemFailedMsg: string;
+  mediaTitle: string;
+  mediaTabAll: string;
+  mediaTabAudio: string;
+  mediaTabVideo: string;
+  mediaSearch: string;
+  mediaEmpty: string;
+  mediaPermission: string;
+  mediaGrant: string;
+  mediaOpenStudio: string;
+  mediaPickFile: string;
+  mediaSortDate: string;
+  mediaSortName: string;
+  mediaPlayerTitle: string;
+  mediaMakeKaraoke: string;
+  mediaLandscape: string;
   aiFallbackMsg: string;
   noStemsHint: string;
   recreateStemsBtn: string;
@@ -107,6 +122,21 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     rename: 'Umbenennen',
     setupTitle: 'Studio-Vorbereitung',
     separationModeLabel: 'Gesangstrennung wählen',
+    mediaTitle: 'Medien',
+    mediaTabAll: 'Alle',
+    mediaTabAudio: 'Audio',
+    mediaTabVideo: 'Video',
+    mediaSearch: 'Suchen …',
+    mediaEmpty: 'Keine Medien gefunden.',
+    mediaPermission: 'Der Zugriff auf Audio und Video wird benötigt, um deine Dateien aufzulisten.',
+    mediaGrant: 'Zugriff erlauben',
+    mediaOpenStudio: 'Karaoke Studio',
+    mediaPickFile: 'Datei öffnen',
+    mediaSortDate: 'Neueste',
+    mediaSortName: 'Name',
+    mediaPlayerTitle: 'Wiedergabe',
+    mediaMakeKaraoke: 'Karaoke-Projekt erstellen',
+    mediaLandscape: 'Querformat',
     aiFallbackMsg: 'Die KI-Trennung war nicht möglich, es wurde das einfachere Spektralverfahren verwendet. Grund:',
     stemFailedMsg: 'Die Gesangstrennung war nicht möglich, es wird der Originalton verwendet. Grund:',
     noStemsHint: 'Dieses Projekt hat keine getrennten Spuren, der Gesang bleibt hörbar.',
@@ -192,6 +222,21 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     rename: 'Rename',
     setupTitle: 'Studio Preparation',
     separationModeLabel: 'Choose Vocal Separation',
+    mediaTitle: 'Media',
+    mediaTabAll: 'All',
+    mediaTabAudio: 'Audio',
+    mediaTabVideo: 'Video',
+    mediaSearch: 'Search …',
+    mediaEmpty: 'No media found.',
+    mediaPermission: 'Access to audio and video is needed to list your files.',
+    mediaGrant: 'Allow access',
+    mediaOpenStudio: 'Karaoke Studio',
+    mediaPickFile: 'Open file',
+    mediaSortDate: 'Newest',
+    mediaSortName: 'Name',
+    mediaPlayerTitle: 'Playback',
+    mediaMakeKaraoke: 'Create karaoke project',
+    mediaLandscape: 'Landscape',
     aiFallbackMsg: 'The AI separation was not possible, the simpler spectral method was used. Reason:',
     stemFailedMsg: 'Vocal separation was not possible, the original audio is used. Reason:',
     noStemsHint: 'This project has no separated tracks, so the vocals stay audible.',
