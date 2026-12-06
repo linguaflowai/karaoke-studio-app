@@ -8,6 +8,8 @@ export interface StemResult {
   /** true = Stereo-Datei wurde per Spektral-Verfahren getrennt */
   separated: boolean;
   method: NonNullable<AudioTrackSet['stemMethod']>;
+  /** Grund, falls die Trennung nicht moeglich war und das Original verwendet wird */
+  error?: string;
 }
 
 /**
@@ -18,14 +20,15 @@ export const createStems = async (
   originalUri: string,
   projectDir: string
 ): Promise<StemResult> => {
+  let failure = '';
   try {
     const native = loadKaraokeExportNative();
     const instrumentalUri = `${projectDir}instrumental_stem.wav`;
     const vocalsUri = `${projectDir}vocals_stem.wav`;
     const method = await native.separateAudioStems(originalUri, instrumentalUri, vocalsUri);
     return { instrumentalUri, vocalsUri, separated: method === 'spectral', method };
-  } catch {
-    // Fallback unten: unveraenderte Kopien
+  } catch (e) {
+    failure = e instanceof Error ? e.message : String(e);
   }
   const copies = await separateVocalsLocally(originalUri, projectDir);
   return {
@@ -33,5 +36,6 @@ export const createStems = async (
     vocalsUri: copies.referenceAudioUri,
     separated: false,
     method: 'copy',
+    error: failure || undefined,
   };
 };
