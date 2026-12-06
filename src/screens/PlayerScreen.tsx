@@ -35,6 +35,7 @@ import { useI18n } from '../i18n/I18nContext';
 import { AudioVisualizer } from '../components/AudioVisualizer';
 import { LyricsPrompter } from '../components/LyricsPrompter';
 import { VideoLyricsOverlay } from '../components/VideoLyricsOverlay';
+import { AudioPlayerView } from '../components/AudioPlayerView';
 import { MixerPanel } from '../components/MixerPanel';
 import { StudioButton } from '../components/StudioButton';
 import { RootStackParamList } from '../../App';
@@ -441,6 +442,32 @@ export const PlayerScreen: React.FC = () => {
           positionMs={positionMs}
           durationMs={durationMs}
           onSeek={handleSeekToMs}
+        />
+      </SafeAreaView>
+    );
+  }
+
+  if (project.mediaKind !== 'video') {
+    return (
+      <SafeAreaView
+        edges={['bottom', 'left', 'right']}
+        style={[styles.container, { backgroundColor: colors.background }]}
+      >
+        <AudioPlayerView
+          title={project.title}
+          language={project.detectedLanguage}
+          lyrics={project.lyrics}
+          positionMs={positionMs}
+          durationMs={durationMs}
+          isPlaying={isPlaying}
+          mixer={project.mixer}
+          hasStems={project.tracks.hasIsolatedVocals}
+          recreatingStems={recreatingStems}
+          onTogglePlay={handleTogglePlay}
+          onSeek={handleSeekToMs}
+          onChangeMixer={handleMixerChange}
+          onEditLyrics={() => navigation.navigate('LyricsEditor', { projectId: project.id })}
+          onRecreateStems={handleRecreateStems}
         />
       </SafeAreaView>
     );
