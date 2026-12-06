@@ -6,6 +6,9 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
 import { I18nProvider, useI18n } from './src/i18n/I18nContext';
 import { ImportedMediaResult } from './src/services/audio/mediaImporter';
+import { MediaKind } from './src/types/karaoke';
+import { MediaBrowserScreen } from './src/screens/MediaBrowserScreen';
+import { MediaPlayerScreen } from './src/screens/MediaPlayerScreen';
 import { LibraryScreen } from './src/screens/LibraryScreen';
 import { StudioSetupScreen } from './src/screens/StudioSetupScreen';
 import { PlayerScreen } from './src/screens/PlayerScreen';
@@ -13,6 +16,8 @@ import { LyricsEditorScreen } from './src/screens/LyricsEditorScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 
 export type RootStackParamList = {
+  MediaBrowser: undefined;
+  MediaPlayer: { uri: string; title: string; fileName: string; kind: MediaKind };
   Library: undefined;
   StudioSetup: { imported: ImportedMediaResult };
   Player: { projectId: string };
@@ -72,7 +77,7 @@ const AppNavigator: React.FC = () => {
       />
       <NavigationContainer>
         <Stack.Navigator
-          initialRouteName="Library"
+          initialRouteName="MediaBrowser"
           screenOptions={{
             headerStyle: { backgroundColor: colors.surface },
             headerTintColor: colors.textPrimary,
@@ -80,6 +85,16 @@ const AppNavigator: React.FC = () => {
             contentStyle: { backgroundColor: colors.background },
           }}
         >
+          <Stack.Screen
+            name="MediaBrowser"
+            component={MediaBrowserScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="MediaPlayer"
+            component={MediaPlayerScreen}
+            options={{ title: t.mediaPlayerTitle }}
+          />
           <Stack.Screen
             name="Library"
             component={LibraryScreen}
