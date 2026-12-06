@@ -27,6 +27,7 @@ export interface TranslationStrings {
   modePhaseTitle: string;
   modePhaseDesc: string;
   stemFailedMsg: string;
+  aiFallbackMsg: string;
   noStemsHint: string;
   recreateStemsBtn: string;
   stemsRecreatedMsg: string;
@@ -106,6 +107,7 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     rename: 'Umbenennen',
     setupTitle: 'Studio-Vorbereitung',
     separationModeLabel: 'Gesangstrennung wählen',
+    aiFallbackMsg: 'Die KI-Trennung war nicht möglich, es wurde das einfachere Spektralverfahren verwendet. Grund:',
     stemFailedMsg: 'Die Gesangstrennung war nicht möglich, es wird der Originalton verwendet. Grund:',
     noStemsHint: 'Dieses Projekt hat keine getrennten Spuren, der Gesang bleibt hörbar.',
     recreateStemsBtn: 'Spuren neu erzeugen',
@@ -190,6 +192,7 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     rename: 'Rename',
     setupTitle: 'Studio Preparation',
     separationModeLabel: 'Choose Vocal Separation',
+    aiFallbackMsg: 'The AI separation was not possible, the simpler spectral method was used. Reason:',
     stemFailedMsg: 'Vocal separation was not possible, the original audio is used. Reason:',
     noStemsHint: 'This project has no separated tracks, so the vocals stay audible.',
     recreateStemsBtn: 'Recreate tracks',
