@@ -77,3 +77,23 @@ export const pickAndImportLocalMedia = async (): Promise<ImportedMediaResult | n
     durationMs,
   };
 };
+
+/** Legt aus einer Datei des Geraets (z. B. content://) ein neues Projekt an (Datei wird kopiert). */
+export const importMediaFromUri = async (
+  uri: string,
+  fileName: string,
+  mimeType?: string
+): Promise<ImportedMediaResult> => {
+  const projectId = `proj_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+  const projectDir = await getProjectDirectory(projectId);
+  const safeFileName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const destUri = `${projectDir}original_${safeFileName}`;
+  await FileSystem.copyAsync({ from: uri, to: destUri });
+  return {
+    projectId,
+    title: stripExtension(fileName),
+    mediaKind: detectMediaKind(fileName, mimeType),
+    originalUri: destUri,
+    durationMs: await probeMediaDurationMs(destUri),
+  };
+};
