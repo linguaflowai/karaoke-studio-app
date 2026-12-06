@@ -31,6 +31,33 @@ jobs:
           npm install --legacy-peer-deps
           npx expo install --fix -- --legacy-peer-deps
 
+      - name: Download vocal separation model (ONNX) into app assets
+        continue-on-error: true
+        env:
+          MODEL_URL: ${{ vars.VOCAL_MODEL_URL || 'https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/UVR-MDX-NET-Voc_FT.onnx' }}
+          N_FFT: ${{ vars.VOCAL_N_FFT || '7680' }}
+          DIM_F: ${{ vars.VOCAL_DIM_F || '3072' }}
+          DIM_T: ${{ vars.VOCAL_DIM_T || '256' }}
+          COMPENSATE: ${{ vars.VOCAL_COMPENSATE || '1.021' }}
+          PRIMARY: ${{ vars.VOCAL_PRIMARY || 'auto' }}
+        run: |
+          ASSETS=modules/karaoke-export/android/src/main/assets
+          mkdir -p "$ASSETS"
+          rm -f "$ASSETS/vocal_model.onnx" "$ASSETS/vocal_model.json"
+          if ! curl -L --fail --retry 3 --retry-delay 5 -o "$ASSETS/vocal_model.onnx" "$MODEL_URL"; then
+            echo "::warning::Modell-Download fehlgeschlagen ($MODEL_URL). Die APK nutzt das Spektralverfahren."
+            rm -f "$ASSETS/vocal_model.onnx"
+            exit 1
+          fi
+          SIZE=$(stat -c%s "$ASSETS/vocal_model.onnx")
+          if [ "$SIZE" -lt 5000000 ]; then
+            echo "::warning::Modelldatei zu klein ($SIZE Byte), wird nicht verwendet."
+            rm -f "$ASSETS/vocal_model.onnx"
+            exit 1
+          fi
+          printf '{"n_fft":%s,"hop":1024,"dim_f":%s,"dim_t":%s,"compensate":%s,"primary":"%s"}' "$N_FFT" "$DIM_F" "$DIM_T" "$COMPENSATE" "$PRIMARY" > "$ASSETS/vocal_model.json"
+          echo "Modell eingebunden: $SIZE Byte"
+
       - name: Run TypeScript Check
         run: npm run typecheck
 
@@ -64,5 +91,4 @@ jobs:
           name: karaoke-studio-android-apk
           path: android/app/build/outputs/apk/release/karaoke-studio-signed.apk
           retention-days: 14
-
           

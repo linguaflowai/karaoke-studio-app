@@ -11,6 +11,10 @@ on:
         description: Nur diese Sprachcodes, durch Komma getrennt (leer = der Reihe nach)
         default: ''
         required: false
+      neu:
+        description: Schluessel neu uebersetzen, durch Komma getrennt (z. B. modePhaseTitle,modePhaseDesc)
+        default: ''
+        required: false
 
 permissions:
   contents: write
@@ -35,6 +39,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           MAX_LANGS: ${{ inputs.anzahl }}
           ONLY: ${{ inputs.nur }}
+          REDO_KEYS: ${{ inputs.neu }}
         run: node --experimental-strip-types scripts/translate-fill.mjs
       - name: Ergebnis speichern
         if: always()
