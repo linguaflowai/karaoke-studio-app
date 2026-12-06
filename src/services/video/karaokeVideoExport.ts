@@ -13,7 +13,7 @@ export interface ExportBurnedVideoOptions {
   instrumentalVolume: number;
   vocalAssistVolume: number;
   /** Wie die Spuren des Projekts entstanden sind (bestimmt die Misch-Formel) */
-  stemMethod: 'spectral' | 'midside' | 'mono' | 'phase' | 'copy';
+  stemMethod: 'ai' | 'spectral' | 'midside' | 'mono' | 'phase' | 'copy';
   /** Gespeicherte Spuren des Projekts (werden bei 'spectral' direkt gemischt) */
   instrumentalUri: string;
   vocalsUri: string;
