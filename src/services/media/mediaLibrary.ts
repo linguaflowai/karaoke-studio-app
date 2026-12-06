@@ -47,7 +47,14 @@ export const requestMediaPermission = async (): Promise<boolean> => {
 };
 
 export const listDeviceMedia = async (): Promise<MediaItem[]> => {
-  const raw = await loadKaraokeExportNative().listMedia();
+  const native = loadKaraokeExportNative();
+  if (typeof native.listMedia !== 'function') {
+    throw new Error(
+      'Die Medienliste fehlt im nativen Teil dieser App. Bitte die aktuelle KaraokeExportModule.kt ' +
+        'und AndroidManifest.xml aus modules/karaoke-export hochladen und die APK neu bauen.'
+    );
+  }
+  const raw = await native.listMedia();
   const parsed = JSON.parse(raw) as {
     id: string;
     kind: MediaKind;
