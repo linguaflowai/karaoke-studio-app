@@ -524,7 +524,7 @@ export const PlayerScreen: React.FC = () => {
 
         <MixerPanel mixer={project.mixer} onChangeMixer={handleMixerChange} />
 
-        {!project.tracks.hasIsolatedVocals ? (
+        {true ? (
           <View
             style={[
               styles.stemHint,
@@ -532,7 +532,7 @@ export const PlayerScreen: React.FC = () => {
             ]}
           >
             <Text style={{ color: colors.textSecondary, fontSize: 12, flex: 1 }}>
-              {t.noStemsHint}
+              {project.tracks.hasIsolatedVocals ? '' : t.noStemsHint}
             </Text>
             <StudioButton
               variant="secondary"
