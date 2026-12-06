@@ -13,7 +13,10 @@ export interface ExportBurnedVideoOptions {
   instrumentalVolume: number;
   vocalAssistVolume: number;
   /** Wie die Spuren des Projekts entstanden sind (bestimmt die Misch-Formel) */
-  stemMethod: 'midside' | 'mono' | 'phase' | 'copy';
+  stemMethod: 'spectral' | 'midside' | 'mono' | 'phase' | 'copy';
+  /** Gespeicherte Spuren des Projekts (werden bei 'spectral' direkt gemischt) */
+  instrumentalUri: string;
+  vocalsUri: string;
   onProgress?: (percent: number) => void;
 }
 
@@ -55,6 +58,8 @@ export const exportBurnedVideo = async (
       instVol: Math.max(0, Math.min(1, options.instrumentalVolume)),
       vocVol: Math.max(0, Math.min(1, options.vocalAssistVolume)),
       stems: options.stemMethod,
+      instPath: options.instrumentalUri,
+      vocPath: options.vocalsUri,
     });
     return await native.exportVideo(originalUri, outputUri, JSON.stringify(cues), optionsJson);
   } finally {

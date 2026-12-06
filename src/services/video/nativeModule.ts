@@ -7,12 +7,12 @@ export interface KaraokeExportNative {
     cuesJson: string,
     optionsJson: string
   ): Promise<string>;
-  /** Erzeugt zwei WAV-Spuren (Mono). Antwort: 'midside' (Stereo getrennt) oder 'mono' */
+  /** Erzeugt zwei WAV-Spuren. Antwort: 'spectral' (Stereo getrennt) oder 'mono' */
   separateAudioStems(
     inputUri: string,
     instrumentalOutUri: string,
     vocalsOutUri: string
-  ): Promise<'midside' | 'mono'>;
+  ): Promise<'spectral' | 'mono'>;
   addListener(
     eventName: 'onProgress',
     listener: (event: { progress: number }) => void
