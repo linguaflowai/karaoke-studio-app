@@ -1,1 +1,318 @@
+import React, { useCallback, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import {
+  hasMediaPermission,
+  listDeviceMedia,
+  MediaItem,
+  pickMediaFile,
+  requestMediaPermission,
+} from '../services/media/mediaLibrary';
+import { importMediaFromUri } from '../services/audio/mediaImporter';
+import { useTheme } from '../theme/ThemeContext';
+import { useI18n } from '../i18n/I18nContext';
+import { StudioButton } from '../components/StudioButton';
+import { RootStackParamList } from '../../App';
 
+type NavProp = NativeStackNavigationProp<RootStackParamList, 'MediaBrowser'>;
+type Filter = 'all' | 'audio' | 'video';
+type Sort = 'date' | 'name';
+
+const formatDuration = (ms: number): string => {
+  if (ms <= 0) return '';
+  const total = Math.floor(ms / 1000);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const mm = h > 0 ? String(m).padStart(2, '0') : String(m);
+  const ss = String(s).padStart(2, '0');
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+};
+
+const formatSize = (bytes: number): string => {
+  if (bytes <= 0) return '';
+  const mb = bytes / (1024 * 1024);
+  return mb >= 100 ? `${Math.round(mb)} MB` : `${mb.toFixed(1)} MB`;
+};
+
+export const MediaBrowserScreen: React.FC = () => {
+  const navigation = useNavigation<NavProp>();
+  const { colors } = useTheme();
+  const { t } = useI18n();
+
+  const [items, setItems] = useState<MediaItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [allowed, setAllowed] = useState(true);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
+  const [sort, setSort] = useState<Sort>('date');
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const ok = await hasMediaPermission();
+      setAllowed(ok);
+      if (ok) {
+        setItems(await listDeviceMedia());
+      }
+    } catch (e) {
+      Alert.alert(t.appName, e instanceof Error ? e.message : String(e));
+    } finally {
+      setLoading(false);
+    }
+  }, [t.appName]);
+
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load])
+  );
+
+  const handleGrant = async () => {
+    const ok = await requestMediaPermission();
+    setAllowed(ok);
+    if (ok) load();
+  };
+
+  const openPlayer = (item: MediaItem) => {
+    navigation.navigate('MediaPlayer', {
+      uri: item.uri,
+      title: item.title,
+      fileName: item.name,
+      kind: item.kind,
+    });
+  };
+
+  const makeKaraoke = async (item: MediaItem) => {
+    setBusyId(item.id);
+    try {
+      const imported = await importMediaFromUri(item.uri, item.name);
+      navigation.navigate('StudioSetup', { imported });
+    } catch (e) {
+      Alert.alert(t.appName, e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handlePick = async () => {
+    try {
+      const picked = await pickMediaFile();
+      if (picked) openPlayer(picked);
+    } catch (e) {
+      Alert.alert(t.appName, e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = items.filter(
+      (i) =>
+        (filter === 'all' || i.kind === filter) &&
+        (q === '' || i.name.toLowerCase().includes(q) || i.artist.toLowerCase().includes(q))
+    );
+    list.sort((a, b) =>
+      sort === 'name' ? a.title.localeCompare(b.title) : b.added - a.added
+    );
+    return list;
+  }, [items, query, filter, sort]);
+
+  const chip = (label: string, active: boolean, onPress: () => void) => (
+    <TouchableOpacity
+      key={label}
+      onPress={onPress}
+      style={[
+        styles.chip,
+        {
+          backgroundColor: active ? colors.accent : colors.surface,
+          borderColor: colors.border,
+        },
+      ]}
+    >
+      <Text
+        style={{
+          color: active ? colors.accentText : colors.textPrimary,
+          fontWeight: '700',
+          fontSize: 13,
+        }}
+      >
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+
+  const renderItem = ({ item }: { item: MediaItem }) => {
+    const sub = [item.artist, formatDuration(item.durationMs), formatSize(item.size)]
+      .filter(Boolean)
+      .join('  ·  ');
+    return (
+      <TouchableOpacity
+        onPress={() => openPlayer(item)}
+        style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      >
+        <View style={[styles.iconBox, { backgroundColor: colors.surfaceElevated }]}>
+          <Text style={{ fontSize: 22 }}>{item.kind === 'video' ? '🎬' : '🎵'}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text numberOfLines={2} style={{ color: colors.textPrimary, fontWeight: '700', fontSize: 15 }}>
+            {item.title}
+          </Text>
+          {sub ? (
+            <Text numberOfLines={1} style={{ color: colors.textSecondary, fontSize: 12, marginTop: 2 }}>
+              {sub}
+            </Text>
+          ) : null}
+        </View>
+        <TouchableOpacity
+          onPress={() => makeKaraoke(item)}
+          disabled={busyId !== null}
+          hitSlop={8}
+          style={[styles.karaokeBtn, { borderColor: colors.border }]}
+        >
+          {busyId === item.id ? (
+            <ActivityIndicator size="small" color={colors.accent} />
+          ) : (
+            <Text style={{ fontSize: 18 }}>🎤</Text>
+          )}
+        </TouchableOpacity>
+      </TouchableOpacity>
+    );
+  };
+
+  return (
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <View style={styles.header}>
+        <Text style={[styles.title, { color: colors.textPrimary }]}>🎬 {t.mediaTitle}</Text>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Library')}
+            style={[styles.headerBtn, { backgroundColor: colors.accent }]}
+          >
+            <Text style={{ color: colors.accentText, fontWeight: '800', fontSize: 13 }}>
+              🎤 {t.mediaOpenStudio}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Settings')}
+            style={[styles.headerBtn, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }]}
+          >
+            <Text style={{ fontSize: 16 }}>⚙️</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <TextInput
+        value={query}
+        onChangeText={setQuery}
+        placeholder={t.mediaSearch}
+        placeholderTextColor={colors.textSecondary}
+        style={[
+          styles.search,
+          { backgroundColor: colors.surface, borderColor: colors.border, color: colors.textPrimary },
+        ]}
+      />
+
+      <View style={styles.chips}>
+        {chip(t.mediaTabAll, filter === 'all', () => setFilter('all'))}
+        {chip(`🎵 ${t.mediaTabAudio}`, filter === 'audio', () => setFilter('audio'))}
+        {chip(`🎬 ${t.mediaTabVideo}`, filter === 'video', () => setFilter('video'))}
+        <View style={{ flex: 1 }} />
+        {chip(sort === 'date' ? t.mediaSortDate : t.mediaSortName, false, () =>
+          setSort(sort === 'date' ? 'name' : 'date')
+        )}
+      </View>
+
+      {!allowed ? (
+        <View style={styles.center}>
+          <Text style={{ color: colors.textSecondary, textAlign: 'center', marginBottom: 14, lineHeight: 21 }}>
+            {t.mediaPermission}
+          </Text>
+          <StudioButton icon="🔓" label={t.mediaGrant} onPress={handleGrant} />
+        </View>
+      ) : loading && items.length === 0 ? (
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={colors.accent} />
+        </View>
+      ) : (
+        <FlatList
+          data={visible}
+          keyExtractor={(i) => i.id}
+          renderItem={renderItem}
+          refreshing={loading}
+          onRefresh={load}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 90, gap: 8 }}
+          ListEmptyComponent={
+            <Text style={{ color: colors.textSecondary, textAlign: 'center', marginTop: 40 }}>
+              {t.mediaEmpty}
+            </Text>
+          }
+        />
+      )}
+
+      <View style={styles.fab} pointerEvents="box-none">
+        <StudioButton variant="secondary" icon="📂" label={t.mediaPickFile} onPress={handlePick} />
+      </View>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 10,
+  },
+  title: { fontSize: 22, fontWeight: '800' },
+  headerBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  search: {
+    marginHorizontal: 16,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 15,
+  },
+  chips: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
+  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, borderWidth: 1 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+  },
+  iconBox: { width: 46, height: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  karaokeBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 30 },
+  fab: { position: 'absolute', left: 16, right: 16, bottom: 16 },
+});

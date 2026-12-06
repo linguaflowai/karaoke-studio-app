@@ -152,9 +152,16 @@ export const LibraryScreen: React.FC = () => {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
-        <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>
-          🎤 {t.libraryTitle}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+          {navigation.canGoBack() ? (
+            <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={10}>
+              <Text style={{ color: colors.textPrimary, fontSize: 28, fontWeight: '300' }}>‹</Text>
+            </TouchableOpacity>
+          ) : null}
+          <Text style={[styles.headerTitle, { color: colors.textPrimary }]} numberOfLines={1}>
+            🎤 {t.libraryTitle}
+          </Text>
+        </View>
         <TouchableOpacity
           onPress={() => navigation.navigate('Settings')}
           style={[
