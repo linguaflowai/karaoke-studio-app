@@ -26,6 +26,10 @@ export interface TranslationStrings {
   modeLocalDesc: string;
   modePhaseTitle: string;
   modePhaseDesc: string;
+  stemFailedMsg: string;
+  noStemsHint: string;
+  recreateStemsBtn: string;
+  stemsRecreatedMsg: string;
   modeCloudTitle: string;
   modeCloudDesc: string;
   generateLyricsSwitch: string;
@@ -102,6 +106,10 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     rename: 'Umbenennen',
     setupTitle: 'Studio-Vorbereitung',
     separationModeLabel: 'Gesangstrennung wählen',
+    stemFailedMsg: 'Die Gesangstrennung war nicht möglich, es wird der Originalton verwendet. Grund:',
+    noStemsHint: 'Dieses Projekt hat keine getrennten Spuren, der Gesang bleibt hörbar.',
+    recreateStemsBtn: 'Spuren neu erzeugen',
+    stemsRecreatedMsg: 'Die Spuren wurden neu erzeugt.',
     modePhaseTitle: 'Karaoke-Modus (Gesang abschwächen)',
     modePhaseDesc: 'Trennt Gesang und Instrumental direkt auf deinem Gerät (Spektralverfahren: Mittiges wird entfernt, Bass und Stereo-Instrumente bleiben). Kostenlos, ohne Account. Das Ergebnis hängt vom Lied ab; Mono-Aufnahmen lassen sich nicht trennen.',
     modeLocalTitle: 'Lokal-Modus (Originalton)',
@@ -182,6 +190,10 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     rename: 'Rename',
     setupTitle: 'Studio Preparation',
     separationModeLabel: 'Choose Vocal Separation',
+    stemFailedMsg: 'Vocal separation was not possible, the original audio is used. Reason:',
+    noStemsHint: 'This project has no separated tracks, so the vocals stay audible.',
+    recreateStemsBtn: 'Recreate tracks',
+    stemsRecreatedMsg: 'The tracks were recreated.',
     modePhaseTitle: 'Karaoke Mode (reduce vocals)',
     modePhaseDesc: 'Separates vocals and instrumental directly on your device (spectral method: center content is removed, bass and stereo instruments stay). Free, no account. Results depend on the song; mono recordings cannot be separated.',
     modeLocalTitle: 'Local Mode (Original Audio)',
