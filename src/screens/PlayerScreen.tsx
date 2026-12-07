@@ -36,6 +36,7 @@ import { AudioVisualizer } from '../components/AudioVisualizer';
 import { LyricsPrompter } from '../components/LyricsPrompter';
 import { VideoLyricsOverlay } from '../components/VideoLyricsOverlay';
 import { AudioPlayerView } from '../components/AudioPlayerView';
+import { TransportIcon } from '../components/TransportIcon';
 import { MixerPanel } from '../components/MixerPanel';
 import { StudioButton } from '../components/StudioButton';
 import { RootStackParamList } from '../../App';
@@ -147,9 +148,7 @@ const ProjectVideoStage: React.FC<{
             onPress={onTogglePlay}
             style={[styles.fullscreenPlayBtn, { backgroundColor: colors.accent }]}
           >
-            <Text style={{ color: colors.accentText, fontSize: 18, fontWeight: '800' }}>
-              {isPlaying ? '⏸' : '▶'}
-            </Text>
+            <TransportIcon kind={isPlaying ? 'pause' : 'play'} color={colors.accentText} size={18} />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
             <Slider
@@ -523,9 +522,7 @@ export const PlayerScreen: React.FC = () => {
               onPress={handleTogglePlay}
               style={[styles.playBtn, { backgroundColor: colors.accent }]}
             >
-              <Text style={{ color: colors.accentText, fontSize: 18, fontWeight: '800' }}>
-                {isPlaying ? '⏸' : '▶'}
-              </Text>
+              <TransportIcon kind={isPlaying ? 'pause' : 'play'} color={colors.accentText} size={18} />
             </TouchableOpacity>
             <View style={{ flex: 1 }}>
               <Slider
