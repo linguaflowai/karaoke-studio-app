@@ -19,6 +19,9 @@ import { importMediaFromUri } from '../services/audio/mediaImporter';
 import { useTheme } from '../theme/ThemeContext';
 import { useI18n } from '../i18n/I18nContext';
 import { StudioButton } from '../components/StudioButton';
+import { QueueSheet } from '../components/QueueSheet';
+import { usePlaybackQueue } from '../playback/PlaybackQueue';
+import { openQueueItem } from '../playback/openQueueItem';
 import { TransportIcon } from '../components/TransportIcon';
 import { RootStackParamList } from '../../App';
 
@@ -47,6 +50,10 @@ export const MediaPlayerScreen: React.FC = () => {
   const [durationSec, setDurationSec] = useState(0);
   const [playing, setPlaying] = useState(true);
   const endHandled = useRef(false);
+  const queue = usePlaybackQueue();
+  const queueRef = useRef(queue);
+  queueRef.current = queue;
+  const [queueOpen, setQueueOpen] = useState(false);
   const { width, height } = useWindowDimensions();
 
   const player = useVideoPlayer(params.uri, (p) => {
@@ -76,13 +83,20 @@ export const MediaPlayerScreen: React.FC = () => {
           endHandled.current = true;
           player.currentTime = 0;
           setPositionSec(0);
+          // Wiedergabeliste: naechsten Titel starten
+          const q = queueRef.current;
+          const nextItem = q.advance();
+          if (nextItem) {
+            if (q.repeat === 'one') player.play();
+            else openQueueItem(navigation, nextItem, true);
+          }
         }
       } else if (dur > 0 && pos < dur - 1) {
         endHandled.current = false;
       }
     }, 250);
     return () => clearInterval(id);
-  }, [player]);
+  }, [player, navigation]);
 
   const togglePlay = () => {
     if (player.playing) player.pause();
@@ -123,6 +137,51 @@ export const MediaPlayerScreen: React.FC = () => {
   };
 
   const isVideo = params.kind === 'video';
+
+  const goPrev = () => {
+    const it = queue.previous();
+    if (it) openQueueItem(navigation, it, true);
+  };
+  const goNext = () => {
+    const it = queue.advance();
+    if (it) openQueueItem(navigation, it, true);
+  };
+  const hasQueue = queue.items.length > 1;
+  const prevBtn = hasQueue ? (
+    <TouchableOpacity onPress={goPrev} hitSlop={8} style={styles.skipBtn}>
+      <TransportIcon kind="prev" color={colors.textPrimary} size={22} />
+    </TouchableOpacity>
+  ) : null;
+  const nextBtn = hasQueue ? (
+    <TouchableOpacity onPress={goNext} hitSlop={8} style={styles.skipBtn}>
+      <TransportIcon kind="next" color={colors.textPrimary} size={22} />
+    </TouchableOpacity>
+  ) : null;
+  const queueRow = (
+    <View style={styles.queueRow}>
+      <TouchableOpacity onPress={queue.toggleShuffle} hitSlop={10}>
+        <Text style={{ fontSize: 24, fontWeight: '800', color: queue.shuffle ? colors.accent : colors.textSecondary }}>⇄</Text>
+      </TouchableOpacity>
+      <TouchableOpacity onPress={() => setQueueOpen(true)} hitSlop={10}>
+        <Text style={{ fontSize: 22, fontWeight: '800', color: colors.textPrimary }}>☰ {queue.items.length}</Text>
+      </TouchableOpacity>
+      <TouchableOpacity onPress={queue.cycleRepeat} hitSlop={10}>
+        <Text style={{ fontSize: 24, fontWeight: '800', color: queue.repeat === 'off' ? colors.textSecondary : colors.accent }}>
+          ↻{queue.repeat === 'one' ? '1' : ''}
+        </Text>
+      </TouchableOpacity>
+    </View>
+  );
+  const queueSheet = (
+    <QueueSheet
+      visible={queueOpen}
+      onClose={() => setQueueOpen(false)}
+      onSelect={(picked) => {
+        setQueueOpen(false);
+        openQueueItem(navigation, picked, true);
+      }}
+    />
+  );
 
   if (!isVideo) {
     // Platz fuer Kopfzeile, Titel und Bedienelemente freihalten, damit das Cover nicht abgeschnitten wird
@@ -175,6 +234,7 @@ export const MediaPlayerScreen: React.FC = () => {
           </View>
 
           <View style={styles.transport}>
+            {prevBtn}
             <TouchableOpacity onPress={() => seekTo(positionSec - 10)} hitSlop={8} style={styles.skipBtn}>
               <TransportIcon kind="rewind" color={colors.textPrimary} size={26} />
             </TouchableOpacity>
@@ -187,7 +247,10 @@ export const MediaPlayerScreen: React.FC = () => {
             <TouchableOpacity onPress={() => seekTo(positionSec + 10)} hitSlop={8} style={styles.skipBtn}>
               <TransportIcon kind="forward" color={colors.textPrimary} size={26} />
             </TouchableOpacity>
+            {nextBtn}
           </View>
+
+          {queueRow}
 
           <View style={styles.speedRow}>
             {SPEEDS.map((sp) => (
@@ -217,6 +280,7 @@ export const MediaPlayerScreen: React.FC = () => {
 
           <StudioButton icon="🎤" label={t.mediaMakeKaraoke} loading={busy} onPress={makeKaraoke} />
         </View>
+        {queueSheet}
       </SafeAreaView>
     );
   }
@@ -278,6 +342,7 @@ export const MediaPlayerScreen: React.FC = () => {
               </TouchableOpacity>
             ))}
           </View>
+          {queueRow}
           <View style={{ flexDirection: 'row', gap: 10 }}>
             {isVideo ? (
               <StudioButton
@@ -298,6 +363,7 @@ export const MediaPlayerScreen: React.FC = () => {
           </View>
         </View>
       ) : null}
+      {queueSheet}
     </SafeAreaView>
   );
 };
@@ -313,7 +379,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   timeRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 6 },
-  transport: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 22 },
+  transport: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14 },
+  queueRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' },
   skipBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   playBtn: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
   audioArt: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },

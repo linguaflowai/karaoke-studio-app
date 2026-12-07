@@ -39,6 +39,9 @@ import { AudioPlayerView } from '../components/AudioPlayerView';
 import { TransportIcon } from '../components/TransportIcon';
 import { MixerPanel } from '../components/MixerPanel';
 import { StudioButton } from '../components/StudioButton';
+import { QueueSheet } from '../components/QueueSheet';
+import { usePlaybackQueue } from '../playback/PlaybackQueue';
+import { openQueueItem } from '../playback/openQueueItem';
 import { RootStackParamList } from '../../App';
 
 type PlayerRouteProp = RouteProp<RootStackParamList, 'Player'>;
@@ -190,6 +193,10 @@ export const PlayerScreen: React.FC = () => {
   const [exporting, setExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState(0);
   const [recreatingStems, setRecreatingStems] = useState(false);
+  const queue = usePlaybackQueue();
+  const queueRef = useRef(queue);
+  queueRef.current = queue;
+  const [queueOpen, setQueueOpen] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
 
   // Vollbild: Querformat erzwingen, Kopfzeile ausblenden; beim Verlassen zurueck auf Hochformat
@@ -250,6 +257,11 @@ export const PlayerScreen: React.FC = () => {
         if (mounted) {
           instrumentalPlayerRef.current = instPlayer;
           vocalPlayerRef.current = vocPlayer;
+          if (route.params.autoPlay) {
+            instPlayer.play();
+            vocPlayer.play();
+            setIsPlaying(true);
+          }
 
           pollTimer = setInterval(() => {
             if (!instrumentalPlayerRef.current) return;
@@ -270,6 +282,18 @@ export const PlayerScreen: React.FC = () => {
               setPositionMs(0);
               // winziger Zufallswert, damit auch ein erneutes Springen auf 0 erkannt wird
               setVideoSeekTriggerMs(Math.random() * 0.5);
+              // Wiedergabeliste: naechsten Titel starten
+              const nextItem = queueRef.current.advance();
+              if (nextItem) {
+                if (nextItem.type === 'project' && nextItem.projectId === projectId) {
+                  instrumentalPlayerRef.current?.play();
+                  vocalPlayerRef.current?.play();
+                  isPlayingRef.current = true;
+                  setIsPlaying(true);
+                } else {
+                  openQueueItem(navigation, nextItem, true);
+                }
+              }
             }
           }, 120);
         }
@@ -446,6 +470,16 @@ export const PlayerScreen: React.FC = () => {
     );
   }
 
+  const goPrev = () => {
+    const it = queue.previous();
+    if (it) openQueueItem(navigation, it, true);
+  };
+  const goNext = () => {
+    const it = queue.advance();
+    if (it) openQueueItem(navigation, it, true);
+  };
+  const hasQueue = queue.items.length > 1;
+
   if (project.mediaKind !== 'video') {
     return (
       <SafeAreaView
@@ -467,6 +501,18 @@ export const PlayerScreen: React.FC = () => {
           onChangeMixer={handleMixerChange}
           onEditLyrics={() => navigation.navigate('LyricsEditor', { projectId: project.id })}
           onRecreateStems={handleRecreateStems}
+          onPrev={hasQueue ? goPrev : undefined}
+          onNext={hasQueue ? goNext : undefined}
+          onOpenQueue={hasQueue ? () => setQueueOpen(true) : undefined}
+          queueCount={queue.items.length}
+        />
+        <QueueSheet
+          visible={queueOpen}
+          onClose={() => setQueueOpen(false)}
+          onSelect={(picked) => {
+            setQueueOpen(false);
+            openQueueItem(navigation, picked, true);
+          }}
         />
       </SafeAreaView>
     );

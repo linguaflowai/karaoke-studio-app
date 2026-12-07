@@ -20,6 +20,9 @@ import {
   requestMediaPermission,
 } from '../services/media/mediaLibrary';
 import { importMediaFromUri } from '../services/audio/mediaImporter';
+import { QueueItem, usePlaybackQueue } from '../playback/PlaybackQueue';
+import { openQueueItem } from '../playback/openQueueItem';
+import { QueueSheet } from '../components/QueueSheet';
 import { useTheme } from '../theme/ThemeContext';
 import { useI18n } from '../i18n/I18nContext';
 import { StudioButton } from '../components/StudioButton';
@@ -46,11 +49,22 @@ const formatSize = (bytes: number): string => {
   return mb >= 100 ? `${Math.round(mb)} MB` : `${mb.toFixed(1)} MB`;
 };
 
+const toQueueItem = (item: MediaItem): QueueItem => ({
+  type: 'media',
+  id: item.id,
+  title: item.title,
+  uri: item.uri,
+  fileName: item.name,
+  kind: item.kind,
+});
+
 export const MediaBrowserScreen: React.FC = () => {
   const navigation = useNavigation<NavProp>();
   const { colors } = useTheme();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
+  const queue = usePlaybackQueue();
+  const [queueOpen, setQueueOpen] = useState(false);
 
   const [items, setItems] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -87,13 +101,21 @@ export const MediaBrowserScreen: React.FC = () => {
     if (ok) load();
   };
 
+  const playList = (list: MediaItem[], index: number, shuffle = false) => {
+    if (list.length === 0) return;
+    let start = index;
+    if (shuffle) {
+      start = Math.floor(Math.random() * list.length);
+      if (!queue.shuffle) queue.toggleShuffle();
+    }
+    queue.setQueue(list.map(toQueueItem), start);
+    openQueueItem(navigation, toQueueItem(list[start]), false);
+  };
+
   const openPlayer = (item: MediaItem) => {
-    navigation.navigate('MediaPlayer', {
-      uri: item.uri,
-      title: item.title,
-      fileName: item.name,
-      kind: item.kind,
-    });
+    const index = visible.findIndex((v) => v.id === item.id);
+    if (index >= 0) playList(visible, index);
+    else playList([item], 0);
   };
 
   const makeKaraoke = async (item: MediaItem) => {
@@ -177,6 +199,15 @@ export const MediaBrowserScreen: React.FC = () => {
           ) : null}
         </View>
         <TouchableOpacity
+          onPress={() => queue.addItem(toQueueItem(item))}
+          hitSlop={8}
+          style={[styles.karaokeBtn, { borderColor: colors.border }]}
+        >
+          <Text style={{ fontSize: 18, color: colors.textPrimary }}>
+            {queue.items.some((q) => q.id === item.id) ? '✓' : '+'}
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
           onPress={() => makeKaraoke(item)}
           disabled={busyId !== null}
           hitSlop={8}
@@ -237,6 +268,27 @@ export const MediaBrowserScreen: React.FC = () => {
         </View>
       </View>
 
+      <View style={styles.actions}>
+        <TouchableOpacity
+          onPress={() => playList(visible, 0)}
+          style={[styles.actionBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        >
+          <Text style={{ color: colors.textPrimary, fontWeight: '700', fontSize: 13 }}>▶ {t.queuePlayAll}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => playList(visible, 0, true)}
+          style={[styles.actionBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        >
+          <Text style={{ color: colors.textPrimary, fontWeight: '700', fontSize: 13 }}>⇄ {t.queueShuffle}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setQueueOpen(true)}
+          style={[styles.actionBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        >
+          <Text style={{ color: colors.textPrimary, fontWeight: '700', fontSize: 13 }}>☰ {queue.items.length}</Text>
+        </TouchableOpacity>
+      </View>
+
       {!allowed ? (
         <View style={styles.center}>
           <Text style={{ color: colors.textSecondary, textAlign: 'center', marginBottom: 14, lineHeight: 21 }}>
@@ -263,6 +315,15 @@ export const MediaBrowserScreen: React.FC = () => {
           }
         />
       )}
+
+      <QueueSheet
+        visible={queueOpen}
+        onClose={() => setQueueOpen(false)}
+        onSelect={(picked) => {
+          setQueueOpen(false);
+          openQueueItem(navigation, picked, false);
+        }}
+      />
 
       <View style={[styles.fab, { bottom: 16 + insets.bottom }]} pointerEvents="box-none">
         <StudioButton variant="secondary" icon="📂" label={t.mediaPickFile} onPress={handlePick} />
@@ -298,6 +359,8 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
+  actions: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 8 },
+  actionBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14, borderWidth: 1 },
   studioBtn: {
     marginHorizontal: 16,
     marginBottom: 10,
