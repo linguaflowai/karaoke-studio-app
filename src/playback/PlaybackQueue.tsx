@@ -58,6 +58,8 @@ export const PlaybackQueueProvider: React.FC<{ children: React.ReactNode }> = ({
   const [state, setState] = useState<QueueState>(EMPTY);
   const stateRef = useRef<QueueState>(EMPTY);
   const historyRef = useRef<number[]>([]);
+  // Bereits gespielte Eintraege im Zufallsmodus, damit die Liste ohne Wiederholen endet
+  const playedRef = useRef<Set<number>>(new Set());
 
   const commit = useCallback((next: QueueState) => {
     stateRef.current = next;
@@ -87,6 +89,7 @@ export const PlaybackQueueProvider: React.FC<{ children: React.ReactNode }> = ({
   const api = useMemo<QueueApi>(() => {
     const setQueue = (items: QueueItem[], startIndex: number) => {
       historyRef.current = [];
+      playedRef.current = new Set();
       const index = Math.min(Math.max(0, startIndex), Math.max(0, items.length - 1));
       commit({ ...stateRef.current, items, index });
     };
@@ -103,16 +106,19 @@ export const PlaybackQueueProvider: React.FC<{ children: React.ReactNode }> = ({
       if (index < s.index) nextIndex = s.index - 1;
       nextIndex = Math.min(Math.max(0, nextIndex), Math.max(0, items.length - 1));
       historyRef.current = [];
+      playedRef.current = new Set();
       commit({ ...s, items, index: nextIndex });
     };
     const clear = () => {
       historyRef.current = [];
+      playedRef.current = new Set();
       commit({ ...stateRef.current, items: [], index: 0 });
     };
     const jumpTo = (index: number): QueueItem | null => {
       const s = stateRef.current;
       if (index < 0 || index >= s.items.length) return null;
       historyRef.current.push(s.index);
+      playedRef.current.add(s.index);
       commit({ ...s, index });
       return s.items[index];
     };
@@ -123,9 +129,16 @@ export const PlaybackQueueProvider: React.FC<{ children: React.ReactNode }> = ({
       if (s.repeat === 'one') return s.items[s.index];
       let next: number;
       if (s.shuffle && len > 1) {
-        do {
-          next = Math.floor(Math.random() * len);
-        } while (next === s.index);
+        playedRef.current.add(s.index);
+        const candidates: number[] = [];
+        for (let i = 0; i < len; i++) if (!playedRef.current.has(i)) candidates.push(i);
+        if (candidates.length === 0) {
+          // Alle einmal gespielt: bei Wiederholen "alle" neue Runde, sonst Ende
+          if (s.repeat !== 'all') return null;
+          playedRef.current = new Set([s.index]);
+          for (let i = 0; i < len; i++) if (i !== s.index) candidates.push(i);
+        }
+        next = candidates[Math.floor(Math.random() * candidates.length)];
       } else {
         next = s.index + 1;
         if (next >= len) {
