@@ -14,6 +14,7 @@ import { LrcLine, MixerSettings } from '../types/karaoke';
 import { LyricsPrompter } from './LyricsPrompter';
 import { MixerPanel } from './MixerPanel';
 import { StudioButton } from './StudioButton';
+import { TransportIcon } from './TransportIcon';
 import { useTheme } from '../theme/ThemeContext';
 import { useI18n } from '../i18n/I18nContext';
 
@@ -158,20 +159,20 @@ export const AudioPlayerView: React.FC<AudioPlayerViewProps> = ({
             style={styles.skipBtn}
             hitSlop={8}
           >
-            <Text style={{ fontSize: 26, color: colors.textPrimary }}>⏪</Text>
+            <TransportIcon kind="rewind" color={colors.textPrimary} size={26} />
           </TouchableOpacity>
           <TouchableOpacity
             onPress={onTogglePlay}
             style={[styles.playBtn, { backgroundColor: colors.accent }]}
           >
-            <Text style={{ fontSize: 30, color: colors.accentText }}>{isPlaying ? '⏸' : '▶'}</Text>
+            <TransportIcon kind={isPlaying ? 'pause' : 'play'} color={colors.accentText} size={30} />
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => onSeek(Math.min(durationMs, positionMs + SKIP_MS))}
             style={styles.skipBtn}
             hitSlop={8}
           >
-            <Text style={{ fontSize: 26, color: colors.textPrimary }}>⏩</Text>
+            <TransportIcon kind="forward" color={colors.textPrimary} size={26} />
           </TouchableOpacity>
         </View>
         {iconButton('📝', onEditLyrics)}
