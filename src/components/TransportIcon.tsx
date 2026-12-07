@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 
-export type TransportIconKind = 'play' | 'pause' | 'rewind' | 'forward';
+export type TransportIconKind = 'play' | 'pause' | 'rewind' | 'forward' | 'prev' | 'next';
 
 interface TransportIconProps {
   kind: TransportIconKind;
@@ -65,6 +65,16 @@ export const TransportIcon: React.FC<TransportIconProps> = ({ kind, color, size 
       <View style={{ flexDirection: 'row', gap: size * 0.26 }}>
         <View style={bar} />
         <View style={bar} />
+      </View>
+    );
+  }
+  if (kind === 'prev' || kind === 'next') {
+    const bar = { width: size * 0.18, height: size * 0.8, borderRadius: 2, backgroundColor: color };
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: size * 0.06 }}>
+        {kind === 'prev' ? <View style={bar} /> : null}
+        <Triangle dir={kind === 'prev' ? 'left' : 'right'} size={size * 0.8} color={color} />
+        {kind === 'next' ? <View style={bar} /> : null}
       </View>
     );
   }

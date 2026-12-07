@@ -35,6 +35,11 @@ interface AudioPlayerViewProps {
   onChangeMixer: (mixer: MixerSettings) => void;
   onEditLyrics: () => void;
   onRecreateStems: () => void;
+  /** Wiedergabeliste: nur gesetzt, wenn mehr als ein Titel in der Liste ist */
+  onPrev?: () => void;
+  onNext?: () => void;
+  onOpenQueue?: () => void;
+  queueCount?: number;
 }
 
 const SKIP_MS = 10000;
@@ -63,6 +68,10 @@ export const AudioPlayerView: React.FC<AudioPlayerViewProps> = ({
   onChangeMixer,
   onEditLyrics,
   onRecreateStems,
+  onPrev,
+  onNext,
+  onOpenQueue,
+  queueCount = 0,
 }) => {
   const { colors } = useTheme();
   const { t } = useI18n();
@@ -120,6 +129,11 @@ export const AudioPlayerView: React.FC<AudioPlayerViewProps> = ({
             </View>
           ) : null}
         </View>
+        {onOpenQueue ? (
+          <TouchableOpacity onPress={onOpenQueue} hitSlop={8} style={[styles.queueBtn, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+            <Text style={{ color: colors.textPrimary, fontWeight: '800', fontSize: 14 }}>☰ {queueCount}</Text>
+          </TouchableOpacity>
+        ) : null}
       </View>
 
       {/* Lyrics grossflaechig */}
@@ -155,11 +169,11 @@ export const AudioPlayerView: React.FC<AudioPlayerViewProps> = ({
         {iconButton('🎚', () => setMixerOpen(true), mixerOpen)}
         <View style={styles.center}>
           <TouchableOpacity
-            onPress={() => onSeek(Math.max(0, positionMs - SKIP_MS))}
+            onPress={onPrev ?? (() => onSeek(Math.max(0, positionMs - SKIP_MS)))}
             style={styles.skipBtn}
             hitSlop={8}
           >
-            <TransportIcon kind="rewind" color={colors.textPrimary} size={26} />
+            <TransportIcon kind={onPrev ? 'prev' : 'rewind'} color={colors.textPrimary} size={onPrev ? 22 : 26} />
           </TouchableOpacity>
           <TouchableOpacity
             onPress={onTogglePlay}
@@ -168,11 +182,11 @@ export const AudioPlayerView: React.FC<AudioPlayerViewProps> = ({
             <TransportIcon kind={isPlaying ? 'pause' : 'play'} color={colors.accentText} size={30} />
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={() => onSeek(Math.min(durationMs, positionMs + SKIP_MS))}
+            onPress={onNext ?? (() => onSeek(Math.min(durationMs, positionMs + SKIP_MS)))}
             style={styles.skipBtn}
             hitSlop={8}
           >
-            <TransportIcon kind="forward" color={colors.textPrimary} size={26} />
+            <TransportIcon kind={onNext ? 'next' : 'forward'} color={colors.textPrimary} size={onNext ? 22 : 26} />
           </TouchableOpacity>
         </View>
         {iconButton('📝', onEditLyrics)}
@@ -255,6 +269,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   lyrics: { flex: 1 },
+  queueBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14, borderWidth: 1 },
   timeline: { paddingHorizontal: 2 },
   timeRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 6 },
   time: { fontSize: 12, fontWeight: '600' },
