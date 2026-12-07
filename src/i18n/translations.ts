@@ -27,6 +27,12 @@ export interface TranslationStrings {
   modePhaseTitle: string;
   modePhaseDesc: string;
   stemFailedMsg: string;
+  queueTitle: string;
+  queueEmpty: string;
+  queueClear: string;
+  queuePlayAll: string;
+  queueShuffle: string;
+  queueAdd: string;
   mediaTitle: string;
   mediaTabAll: string;
   mediaTabAudio: string;
@@ -137,6 +143,12 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     mediaPlayerTitle: 'Wiedergabe',
     mediaMakeKaraoke: 'Karaoke-Projekt erstellen',
     mediaLandscape: 'Querformat',
+    queueTitle: 'Wiedergabeliste',
+    queueEmpty: 'Die Wiedergabeliste ist leer.',
+    queueClear: 'Leeren',
+    queuePlayAll: 'Alle abspielen',
+    queueShuffle: 'Zufällig',
+    queueAdd: 'Zur Liste',
     aiFallbackMsg: 'Die KI-Trennung war nicht möglich, es wurde das einfachere Spektralverfahren verwendet. Grund:',
     stemFailedMsg: 'Die Gesangstrennung war nicht möglich, es wird der Originalton verwendet. Grund:',
     noStemsHint: 'Dieses Projekt hat keine getrennten Spuren, der Gesang bleibt hörbar.',
@@ -237,6 +249,12 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     mediaPlayerTitle: 'Playback',
     mediaMakeKaraoke: 'Create karaoke project',
     mediaLandscape: 'Landscape',
+    queueTitle: 'Playlist',
+    queueEmpty: 'The playlist is empty.',
+    queueClear: 'Clear',
+    queuePlayAll: 'Play all',
+    queueShuffle: 'Shuffle',
+    queueAdd: 'Add to list',
     aiFallbackMsg: 'The AI separation was not possible, the simpler spectral method was used. Reason:',
     stemFailedMsg: 'Vocal separation was not possible, the original audio is used. Reason:',
     noStemsHint: 'This project has no separated tracks, so the vocals stay audible.',
