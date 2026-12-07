@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
@@ -50,6 +50,7 @@ export const MediaBrowserScreen: React.FC = () => {
   const navigation = useNavigation<NavProp>();
   const { colors } = useTheme();
   const { t } = useI18n();
+  const insets = useSafeAreaInsets();
 
   const [items, setItems] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -263,7 +264,7 @@ export const MediaBrowserScreen: React.FC = () => {
         />
       )}
 
-      <View style={styles.fab} pointerEvents="box-none">
+      <View style={[styles.fab, { bottom: 16 + insets.bottom }]} pointerEvents="box-none">
         <StudioButton variant="secondary" icon="📂" label={t.mediaPickFile} onPress={handlePick} />
       </View>
     </SafeAreaView>
@@ -323,5 +324,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 30 },
-  fab: { position: 'absolute', left: 16, right: 16, bottom: 16 },
+  fab: { position: 'absolute', left: 16, right: 16 },
 });

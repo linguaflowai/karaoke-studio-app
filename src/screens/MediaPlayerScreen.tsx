@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   BackHandler,
@@ -6,8 +6,10 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
+import Slider from '@react-native-community/slider';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -24,6 +26,13 @@ type RouteP = RouteProp<RootStackParamList, 'MediaPlayer'>;
 
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
+const formatTime = (sec: number): string => {
+  const total = Math.max(0, Math.floor(sec));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+};
+
 export const MediaPlayerScreen: React.FC = () => {
   const navigation = useNavigation<NavProp>();
   const { params } = useRoute<RouteP>();
@@ -33,6 +42,11 @@ export const MediaPlayerScreen: React.FC = () => {
   const [landscape, setLandscape] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [busy, setBusy] = useState(false);
+  const [positionSec, setPositionSec] = useState(0);
+  const [durationSec, setDurationSec] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const endHandled = useRef(false);
+  const { width } = useWindowDimensions();
 
   const player = useVideoPlayer(params.uri, (p) => {
     p.loop = false;
@@ -46,6 +60,37 @@ export const MediaPlayerScreen: React.FC = () => {
   useEffect(() => {
     player.playbackRate = speed;
   }, [player, speed]);
+
+  // Position, Dauer und Zustand abfragen; am Ende zurueck an den Anfang
+  useEffect(() => {
+    const id = setInterval(() => {
+      const pos = player.currentTime;
+      const dur = player.duration;
+      const isPlaying = player.playing;
+      setPositionSec(pos);
+      setDurationSec(Number.isFinite(dur) && dur > 0 ? dur : 0);
+      setPlaying(isPlaying);
+      if (dur > 0 && pos >= dur - 0.3 && !isPlaying) {
+        if (!endHandled.current) {
+          endHandled.current = true;
+          player.currentTime = 0;
+          setPositionSec(0);
+        }
+      } else if (dur > 0 && pos < dur - 1) {
+        endHandled.current = false;
+      }
+    }, 250);
+    return () => clearInterval(id);
+  }, [player]);
+
+  const togglePlay = () => {
+    if (player.playing) player.pause();
+    else player.play();
+  };
+
+  const seekTo = (sec: number) => {
+    player.currentTime = Math.max(0, Math.min(durationSec || sec, sec));
+  };
 
   // Querformat: Kopfzeile ausblenden, beim Verlassen zurueck auf Hochformat
   useEffect(() => {
@@ -77,6 +122,102 @@ export const MediaPlayerScreen: React.FC = () => {
   };
 
   const isVideo = params.kind === 'video';
+
+  if (!isVideo) {
+    const coverSize = Math.min(width - 56, 340);
+    return (
+      <SafeAreaView
+        edges={['bottom', 'left', 'right']}
+        style={[styles.container, { backgroundColor: colors.background }]}
+      >
+        <View style={styles.audioMain}>
+          <View
+            style={[
+              styles.coverBox,
+              {
+                width: coverSize,
+                height: coverSize,
+                backgroundColor: colors.surfaceElevated,
+                borderColor: colors.border,
+              },
+            ]}
+          >
+            <Text style={{ fontSize: 64, position: 'absolute' }}>🎵</Text>
+            <VideoView
+              player={player}
+              style={{ width: '100%', height: '100%' }}
+              contentFit="cover"
+              nativeControls={false}
+            />
+          </View>
+          <Text numberOfLines={3} style={[styles.audioTitle, { color: colors.textPrimary }]}>
+            {params.title}
+          </Text>
+        </View>
+
+        <View style={styles.controls}>
+          <View>
+            <Slider
+              minimumValue={0}
+              maximumValue={Math.max(1, durationSec)}
+              value={positionSec}
+              minimumTrackTintColor={colors.accent}
+              maximumTrackTintColor={colors.surfaceElevated}
+              thumbTintColor={colors.accent}
+              onSlidingComplete={seekTo}
+            />
+            <View style={styles.timeRow}>
+              <Text style={{ color: colors.textSecondary, fontSize: 12 }}>{formatTime(positionSec)}</Text>
+              <Text style={{ color: colors.textSecondary, fontSize: 12 }}>{formatTime(durationSec)}</Text>
+            </View>
+          </View>
+
+          <View style={styles.transport}>
+            <TouchableOpacity onPress={() => seekTo(positionSec - 10)} hitSlop={8} style={styles.skipBtn}>
+              <Text style={{ fontSize: 26, color: colors.textPrimary }}>⏪</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={togglePlay}
+              style={[styles.playBtn, { backgroundColor: colors.accent }]}
+            >
+              <Text style={{ fontSize: 30, color: colors.accentText }}>{playing ? '⏸' : '▶'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => seekTo(positionSec + 10)} hitSlop={8} style={styles.skipBtn}>
+              <Text style={{ fontSize: 26, color: colors.textPrimary }}>⏩</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.speedRow}>
+            {SPEEDS.map((sp) => (
+              <TouchableOpacity
+                key={sp}
+                onPress={() => setSpeed(sp)}
+                style={[
+                  styles.speedChip,
+                  {
+                    backgroundColor: speed === sp ? colors.accent : colors.surface,
+                    borderColor: colors.border,
+                  },
+                ]}
+              >
+                <Text
+                  style={{
+                    color: speed === sp ? colors.accentText : colors.textPrimary,
+                    fontWeight: '700',
+                    fontSize: 12,
+                  }}
+                >
+                  {sp}x
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <StudioButton icon="🎤" label={t.mediaMakeKaraoke} loading={busy} onPress={makeKaraoke} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView
@@ -161,6 +302,18 @@ export const MediaPlayerScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  audioMain: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 20 },
+  coverBox: {
+    borderRadius: 20,
+    borderWidth: 1,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  timeRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 6 },
+  transport: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 22 },
+  skipBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  playBtn: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
   audioArt: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
   audioTitle: { fontSize: 20, fontWeight: '800', textAlign: 'center' },
   audioBox: { height: 90, marginHorizontal: 16, borderRadius: 14, overflow: 'hidden', backgroundColor: '#000000' },
