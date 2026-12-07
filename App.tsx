@@ -5,6 +5,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
 import { I18nProvider, useI18n } from './src/i18n/I18nContext';
+import { PlaybackQueueProvider } from './src/playback/PlaybackQueue';
 import { ImportedMediaResult } from './src/services/audio/mediaImporter';
 import { MediaKind } from './src/types/karaoke';
 import { MediaBrowserScreen } from './src/screens/MediaBrowserScreen';
@@ -20,7 +21,7 @@ export type RootStackParamList = {
   MediaPlayer: { uri: string; title: string; fileName: string; kind: MediaKind };
   Library: undefined;
   StudioSetup: { imported: ImportedMediaResult };
-  Player: { projectId: string };
+  Player: { projectId: string; autoPlay?: boolean };
   LyricsEditor: { projectId: string };
   Settings: undefined;
 };
@@ -132,7 +133,9 @@ export default function App() {
       <SafeAreaProvider>
         <I18nProvider>
           <ThemeProvider>
-            <AppNavigator />
+            <PlaybackQueueProvider>
+              <AppNavigator />
+            </PlaybackQueueProvider>
           </ThemeProvider>
         </I18nProvider>
       </SafeAreaProvider>
