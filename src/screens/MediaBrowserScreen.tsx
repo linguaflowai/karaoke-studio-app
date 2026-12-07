@@ -113,9 +113,7 @@ export const MediaBrowserScreen: React.FC = () => {
   };
 
   const openPlayer = (item: MediaItem) => {
-    const index = visible.findIndex((v) => v.id === item.id);
-    if (index >= 0) playList(visible, index);
-    else playList([item], 0);
+    playList([item], 0);
   };
 
   const makeKaraoke = async (item: MediaItem) => {

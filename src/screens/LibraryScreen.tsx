@@ -19,7 +19,6 @@ import {
   renameProject,
 } from '../storage/projectRepository';
 import { pickAndImportLocalMedia } from '../services/audio/mediaImporter';
-import { usePlaybackQueue } from '../playback/PlaybackQueue';
 import { useTheme } from '../theme/ThemeContext';
 import { useI18n } from '../i18n/I18nContext';
 import { StudioButton } from '../components/StudioButton';
@@ -38,7 +37,6 @@ export const LibraryScreen: React.FC = () => {
   const navigation = useNavigation<NavProp>();
   const { colors } = useTheme();
   const { t } = useI18n();
-  const queue = usePlaybackQueue();
 
   const [projects, setProjects] = useState<KaraokeProject[]>([]);
   const [importing, setImporting] = useState(false);
@@ -109,16 +107,6 @@ export const LibraryScreen: React.FC = () => {
         style={styles.cardMain}
         activeOpacity={0.75}
         onPress={() => {
-          queue.setQueue(
-            projects.map((p) => ({
-              type: 'project' as const,
-              id: `project-${p.id}`,
-              title: p.title,
-              projectId: p.id,
-              kind: p.mediaKind,
-            })),
-            Math.max(0, projects.findIndex((p) => p.id === item.id))
-          );
           navigation.navigate('Player', { projectId: item.id });
         }}
       >

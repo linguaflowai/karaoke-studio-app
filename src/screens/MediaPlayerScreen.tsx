@@ -83,12 +83,16 @@ export const MediaPlayerScreen: React.FC = () => {
           endHandled.current = true;
           player.currentTime = 0;
           setPositionSec(0);
-          // Wiedergabeliste: naechsten Titel starten
-          const q = queueRef.current;
-          const nextItem = q.advance();
-          if (nextItem) {
-            if (q.repeat === 'one') player.play();
-            else openQueueItem(navigation, nextItem, true);
+          // Wiedergabeliste nur beachten, wenn dieser Titel der aktuelle Listeneintrag ist
+          const cur = queueRef.current.current;
+          const inQueue = !!cur && cur.type === 'media' && cur.uri === params.uri;
+          if (inQueue) {
+            // Liefert null am Listenende (Wiederholen aus) -> Wiedergabe bleibt gestoppt bei 0:00
+            const nextItem = queueRef.current.advance();
+            if (nextItem) {
+              if (nextItem.type === 'media' && nextItem.uri === params.uri) player.play();
+              else openQueueItem(navigation, nextItem, true);
+            }
           }
         }
       } else if (dur > 0 && pos < dur - 1) {
@@ -96,7 +100,7 @@ export const MediaPlayerScreen: React.FC = () => {
       }
     }, 250);
     return () => clearInterval(id);
-  }, [player, navigation]);
+  }, [player, navigation, params.uri]);
 
   const togglePlay = () => {
     if (player.playing) player.pause();
@@ -146,7 +150,11 @@ export const MediaPlayerScreen: React.FC = () => {
     const it = queue.advance();
     if (it) openQueueItem(navigation, it, true);
   };
-  const hasQueue = queue.items.length > 1;
+  const hasQueue =
+    queue.items.length > 1 &&
+    !!queue.current &&
+    queue.current.type === 'media' &&
+    queue.current.uri === params.uri;
   const prevBtn = hasQueue ? (
     <TouchableOpacity onPress={goPrev} hitSlop={8} style={styles.skipBtn}>
       <TransportIcon kind="prev" color={colors.textPrimary} size={22} />
