@@ -17,6 +17,7 @@ import android.media.MediaMetadataRetriever
 import android.content.ContentUris
 import android.provider.MediaStore
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.text.Layout
@@ -803,11 +804,17 @@ class KaraokeExportModule : Module() {
   }
 
   private fun addMedia(context: Context, target: JSONArray, base: Uri, kind: String) {
-    val projection = if (kind == "audio") {
-      arrayOf("_id", "_display_name", "duration", "_size", "date_added", "artist")
-    } else {
-      arrayOf("_id", "_display_name", "duration", "_size", "date_added")
+    val sdk = Build.VERSION.SDK_INT
+    val cols = mutableListOf("_id", "_display_name", "duration", "_size", "date_added")
+    if (kind == "audio") {
+      cols.add("artist")
+      cols.add("album")
+      if (sdk >= 30) cols.add("genre")
     }
+    // Ordner: relative_path ab Android 10; zusaetzlich _data als Rueckfall, falls relative_path leer ist
+    if (sdk >= 29) cols.add("relative_path")
+    cols.add("_data")
+    val projection = cols.toTypedArray()
     val cursor = context.contentResolver.query(
       base, projection, "duration > ?", arrayOf("5000"), "date_added DESC"
     ) ?: return
@@ -818,6 +825,10 @@ class KaraokeExportModule : Module() {
       val sizeCol = c.getColumnIndexOrThrow("_size")
       val addedCol = c.getColumnIndexOrThrow("date_added")
       val artistCol = if (kind == "audio") c.getColumnIndex("artist") else -1
+      val albumCol = if (kind == "audio") c.getColumnIndex("album") else -1
+      val genreCol = if (kind == "audio" && sdk >= 30) c.getColumnIndex("genre") else -1
+      val relCol = if (sdk >= 29) c.getColumnIndex("relative_path") else -1
+      val dataCol = c.getColumnIndex("_data")
       var count = 0
       while (c.moveToNext() && count < 5000) {
         val id = c.getLong(idCol)
@@ -831,6 +842,18 @@ class KaraokeExportModule : Module() {
         item.put("added", c.getLong(addedCol))
         val artist = if (artistCol >= 0) c.getString(artistCol) else null
         item.put("artist", if (artist == null || artist == "<unknown>") "" else artist)
+        val album = if (albumCol >= 0) c.getString(albumCol) else null
+        item.put("album", if (album == null || album == "<unknown>") "" else album)
+        val genre = if (genreCol >= 0) c.getString(genreCol) else null
+        item.put("genre", if (genre == null || genre == "<unknown>") "" else genre)
+        var folder = if (relCol >= 0) (c.getString(relCol) ?: "") else ""
+        if (folder.isEmpty() && dataCol >= 0) {
+          val path = c.getString(dataCol) ?: ""
+          if (path.contains("/")) {
+            folder = path.substringBeforeLast('/').removePrefix("/storage/emulated/0").removePrefix("/") + "/"
+          }
+        }
+        item.put("folder", folder)
         target.put(item)
         count++
       }
