@@ -41,6 +41,7 @@ export const lt: Partial<TranslationStrings> = {
   mediaFoldersSelected: "pasirinkta",
   mediaFoldersFiles: "failai",
   mediaFoldersEmpty: "Medijos nerasta. Prašome suteikti prieigą prie garso ir vaizdo įrašų.",
+  mediaFoldersNoInfo: "Nėra informacijos apie failų aplankus. Programėlė tikriausiai buvo sukurta be dabartinio KaraokeExportModule.kt. Atnaujinkite failą ir perkurkite APK.",
   mediaSortDate: "Naujausi",
   mediaSortName: "Pavadinimas",
   mediaPlayerTitle: "Atkūrimas",

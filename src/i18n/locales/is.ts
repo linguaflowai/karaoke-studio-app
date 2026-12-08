@@ -41,6 +41,7 @@ export const is: Partial<TranslationStrings> = {
   mediaFoldersSelected: "valdar",
   mediaFoldersFiles: "skrár",
   mediaFoldersEmpty: "Engir miðlar fundust. Vinsamlegast veittu aðgang að hljóð- og myndskrám.",
+  mediaFoldersNoInfo: "Engar möppuupplýsingar eru tiltækar fyrir skrárnar. Forritið var líklega smíðað án núverandi KaraokeExportModule.kt. Vinsamlegast uppfærðu skrána og endurbyggðu APK-skrána.",
   mediaSortDate: "Nýjasta",
   mediaSortName: "Nafn",
   mediaPlayerTitle: "Spilun",

@@ -41,6 +41,7 @@ export const eu: Partial<TranslationStrings> = {
   mediaFoldersSelected: "hautatuta",
   mediaFoldersFiles: "fitxategi",
   mediaFoldersEmpty: "Ez da multimediarik aurkitu. Mesedez, eman baimena audio eta bideo fitxategietara sartzeko.",
+  mediaFoldersNoInfo: "Ez dago fitxategien karpetari buruzko informaziorik eskuragarri. Baliteke aplikazioa egungo KaraokeExportModule.kt gabe konpilatu izana. Mesedez, eguneratu fitxategia eta berreraiki APK-a.",
   mediaSortDate: "Berrienak",
   mediaSortName: "Izena",
   mediaPlayerTitle: "Erreprodukzioa",

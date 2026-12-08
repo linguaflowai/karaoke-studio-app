@@ -41,6 +41,7 @@ export const hy: Partial<TranslationStrings> = {
   mediaFoldersSelected: "ընտրված",
   mediaFoldersFiles: "ֆայլ",
   mediaFoldersEmpty: "Մեդիա ֆայլեր չեն գտնվել: Խնդրում ենք թույլատրել մուտքը աուդիո և վիդեո ֆայլերին:",
+  mediaFoldersNoInfo: "Ֆայլերի վերաբերյալ թղթապանակի մասին տեղեկատվություն հասանելի չէ: Հավելվածը հավանաբար կառուցվել է առանց ընթացիկ KaraokeExportModule.kt-ի: Խնդրում ենք թարմացնել ֆայլը և վերակառուցել APK-ն:",
   mediaSortDate: "Նորագույնը",
   mediaSortName: "Անուն",
   mediaPlayerTitle: "Նվագարկում",

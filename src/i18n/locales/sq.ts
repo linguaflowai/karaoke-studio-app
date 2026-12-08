@@ -41,6 +41,7 @@ export const sq: Partial<TranslationStrings> = {
   mediaFoldersSelected: "të zgjedhura",
   mediaFoldersFiles: "skedarë",
   mediaFoldersEmpty: "Nuk u gjet asnjë media. Ju lutemi, lejoni qasjen në audio dhe video.",
+  mediaFoldersNoInfo: "Nuk ka informacion për dosjet e skedarëve. Aplikacioni me gjasë është ndërtuar pa KaraokeExportModule.kt aktual. Ju lutemi përditësoni skedarin dhe rikompiloni APK-në.",
   mediaSortDate: "Më të rejat",
   mediaSortName: "Emri",
   mediaPlayerTitle: "Luajtja",

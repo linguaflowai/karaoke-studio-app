@@ -41,6 +41,7 @@ export const lv: Partial<TranslationStrings> = {
   mediaFoldersSelected: "atlasīts",
   mediaFoldersFiles: "faili",
   mediaFoldersEmpty: "Multivide nav atrasta. Lūdzu, atļaujiet piekļuvi audio un video failiem.",
+  mediaFoldersNoInfo: "Failiem nav pieejama informācija par mapēm. Lietotne, visticamāk, tika izveidota bez pašreizējā KaraokeExportModule.kt moduļa. Lūdzu, atjauniniet failu un atkārtoti izveidojiet APK.",
   mediaSortDate: "Jaunākie",
   mediaSortName: "Nosaukums",
   mediaPlayerTitle: "Atskaņošana",

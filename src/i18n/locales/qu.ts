@@ -41,6 +41,7 @@ export const qu: Partial<TranslationStrings> = {
   mediaFoldersSelected: "akllasqa",
   mediaFoldersFiles: "willañiqikuna",
   mediaFoldersEmpty: "Manam media tarisqachu. Ama hina kaspa, audio hinaspa video maskanapaq saqillay.",
+  mediaFoldersNoInfo: "Willana qillqakunamanta (folder) mana willaykuna tarikunchu. Kay appqa mawk'a KaraokeExportModule.kt nisqawanmi ruwasqa kachkan. Ama hina kaspa, chay willana qillqata musuqchay hinaspa APK nisqata musuqmanta ruway.",
   mediaSortDate: "Musuqkunalla",
   mediaSortName: "Suti",
   mediaPlayerTitle: "Takichiy",

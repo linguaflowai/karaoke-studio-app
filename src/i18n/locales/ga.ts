@@ -41,6 +41,7 @@ export const ga: Partial<TranslationStrings> = {
   mediaFoldersSelected: "roghnaithe",
   mediaFoldersFiles: "comhad",
   mediaFoldersEmpty: "Níor aimsíodh aon mheán. Tabhair cead rochtana ar fhuaim agus ar fhíseáin le do thoil.",
+  mediaFoldersNoInfo: "Níl aon fhaisnéis fillteáin ar fáil do na comhaid. Is dócha gur tógadh an aip gan an KaraokeExportModule.kt reatha. Nuashonraigh an comhad le do thoil agus aththóg an APK.",
   mediaSortDate: "Is nuaí",
   mediaSortName: "Ainm",
   mediaPlayerTitle: "Athsheinm",

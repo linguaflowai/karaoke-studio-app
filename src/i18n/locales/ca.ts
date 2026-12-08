@@ -41,6 +41,7 @@ export const ca: Partial<TranslationStrings> = {
   mediaFoldersSelected: "seleccionades",
   mediaFoldersFiles: "fitxers",
   mediaFoldersEmpty: "No s'ha trobat cap fitxer multimèdia. Permeteu l'accés a l'àudio i al vídeo.",
+  mediaFoldersNoInfo: "No hi ha informació de cap carpeta disponible per als fitxers. Probablement l'aplicació s'ha compilat sense el KaraokeExportModule.kt actual. Actualitzeu el fitxer i torneu a generar l'APK.",
   mediaSortDate: "Més recents",
   mediaSortName: "Nom",
   mediaPlayerTitle: "Reproducció",
