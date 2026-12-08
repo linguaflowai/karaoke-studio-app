@@ -41,6 +41,8 @@ export const id: Partial<TranslationStrings> = {
   mediaFoldersSelected: "dipilih",
   mediaFoldersFiles: "file",
   mediaFoldersEmpty: "Tidak ada media ditemukan. Izinkan akses ke audio dan video.",
+  openSourceLicenses: "Lisensi sumber terbuka",
+  close: "Tutup",
   mediaFoldersNoInfo: "Tidak ada informasi folder yang tersedia untuk file-file tersebut. Aplikasi ini mungkin dibuat tanpa KaraokeExportModule.kt versi terbaru. Harap perbarui file tersebut dan buat ulang APK.",
   mediaSortDate: "Terbaru",
   mediaSortName: "Nama",

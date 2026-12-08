@@ -41,6 +41,8 @@ export const nl: Partial<TranslationStrings> = {
   mediaFoldersSelected: "geselecteerd",
   mediaFoldersFiles: "bestanden",
   mediaFoldersEmpty: "Geen media gevonden. Geef toegang tot audio en video.",
+  openSourceLicenses: "Open-source-licenties",
+  close: "Sluiten",
   mediaFoldersNoInfo: "Er is geen mapinformatie beschikbaar voor de bestanden. De app is waarschijnlijk gebouwd zonder de huidige KaraokeExportModule.kt. Werk het bestand bij en bouw de APK opnieuw.",
   mediaSortDate: "Nieuwste",
   mediaSortName: "Naam",

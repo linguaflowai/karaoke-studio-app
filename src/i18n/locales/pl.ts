@@ -41,6 +41,8 @@ export const pl: Partial<TranslationStrings> = {
   mediaFoldersSelected: "zaznaczono",
   mediaFoldersFiles: "pliki",
   mediaFoldersEmpty: "Nie znaleziono multimediów. Zezwól na dostęp do plików audio i wideo.",
+  openSourceLicenses: "Licencje open-source",
+  close: "Zamknij",
   mediaFoldersNoInfo: "Brak informacji o folderach dla tych plików. Aplikacja została prawdopodobnie zbudowana bez aktualnego modułu KaraokeExportModule.kt. Zaktualizuj plik i przebuduj plik APK.",
   mediaSortDate: "Najnowsze",
   mediaSortName: "Nazwa",

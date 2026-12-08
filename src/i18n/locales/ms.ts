@@ -41,6 +41,8 @@ export const ms: Partial<TranslationStrings> = {
   mediaFoldersSelected: "dipilih",
   mediaFoldersFiles: "fail",
   mediaFoldersEmpty: "Tiada media dijumpai. Sila benarkan akses kepada audio dan video.",
+  openSourceLicenses: "Lesen sumber terbuka",
+  close: "Tutup",
   mediaFoldersNoInfo: "Tiada maklumat folder tersedia untuk fail-fail tersebut. Apl ini mungkin dibina tanpa KaraokeExportModule.kt yang terkini. Sila kemas kini fail tersebut dan bina semula APK.",
   mediaSortDate: "Terbaharu",
   mediaSortName: "Nama",

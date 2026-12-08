@@ -41,6 +41,8 @@ export const ar: Partial<TranslationStrings> = {
   mediaFoldersSelected: "محدد",
   mediaFoldersFiles: "ملفات",
   mediaFoldersEmpty: "لم يتم العثور على وسائط. يرجى السماح بالوصول إلى الملفات الصوتية والمرئية.",
+  openSourceLicenses: "راخص المصدر المفتوح",
+  close: "إغلاق",
   mediaFoldersNoInfo: "لا تتوفر معلومات عن المجلدات الخاصة بهذه الملفات. ربما تم إنشاء التطبيق بدون وحدة KaraokeExportModule.kt الحالية. يرجى تحديث الملف وإعادة بناء ملف APK.",
   mediaSortDate: "الأحدث",
   mediaSortName: "الاسم",
