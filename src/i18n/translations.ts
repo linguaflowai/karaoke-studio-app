@@ -58,6 +58,8 @@ export interface TranslationStrings {
   mediaFoldersFiles: string;
   mediaFoldersEmpty: string;
   mediaFoldersNoInfo: string;
+  openSourceLicenses: string;
+  close: string;
   mediaSortDate: string;
   mediaSortName: string;
   mediaPlayerTitle: string;
@@ -167,6 +169,8 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     mediaFoldersSelected: 'ausgewählt',
     mediaFoldersFiles: 'Dateien',
     mediaFoldersEmpty: 'Keine Medien gefunden. Bitte den Zugriff auf Audio und Video erlauben.',
+    openSourceLicenses: 'Open-Source-Lizenzen',
+    close: 'Schließen',
     mediaFoldersNoInfo: 'Für die Dateien liegen keine Ordnerangaben vor. Vermutlich ist die App-Version noch ohne die aktuelle KaraokeExportModule.kt gebaut. Bitte die Datei aktualisieren und die APK neu bauen.',
     mediaSortDate: 'Neueste',
     mediaSortName: 'Name',
@@ -288,6 +292,8 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     mediaFoldersSelected: 'selected',
     mediaFoldersFiles: 'files',
     mediaFoldersEmpty: 'No media found. Please allow access to audio and video.',
+    openSourceLicenses: 'Open-source licenses',
+    close: 'Close',
     mediaFoldersNoInfo: 'No folder information is available for the files. The app was probably built without the current KaraokeExportModule.kt. Please update the file and rebuild the APK.',
     mediaSortDate: 'Newest',
     mediaSortName: 'Name',
