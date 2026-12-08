@@ -74,6 +74,8 @@ export const MediaFoldersScreen: React.FC = () => {
     }
   };
 
+  const noFolderInfo = items.length > 0 && items.every((i) => i.folder === '');
+
   const labelOf = (folder: string) => {
     if (folder === '') return '/';
     const parts = folder.split('/').filter(Boolean);
@@ -83,7 +85,9 @@ export const MediaFoldersScreen: React.FC = () => {
 
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.container, { backgroundColor: colors.background }]}>
-      <Text style={[styles.hint, { color: colors.textSecondary }]}>{t.mediaFoldersHint}</Text>
+      <Text style={[styles.hint, { color: colors.textSecondary }]}>
+        {noFolderInfo ? t.mediaFoldersNoInfo : t.mediaFoldersHint}
+      </Text>
       <View style={styles.bulk}>
         {[
           { label: t.mediaFoldersAll, onPress: () => apply(null) },

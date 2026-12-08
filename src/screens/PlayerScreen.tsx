@@ -7,8 +7,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
-} from 'react-native';
+  View, AppState } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   RouteProp,
@@ -20,6 +19,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { registerPlayer, stopAllPlayers } from '../playback/playerRegistry';
+import { ensureNotificationPermission } from '../playback/backgroundNotification';
 import * as Sharing from 'expo-sharing';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import Slider from '@react-native-community/slider';
@@ -96,6 +96,22 @@ const ProjectVideoStage: React.FC<{
   useEffect(() => {
     player.playbackRate = playbackRate;
   }, [player, playbackRate]);
+
+  // Nach der Rueckkehr aus dem Hintergrund das (stumme) Bild wieder an die Audiospur angleichen
+  const syncRef = useRef({ isPlaying, positionMs });
+  syncRef.current = { isPlaying, positionMs };
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      try {
+        player.currentTime = syncRef.current.positionMs / 1000;
+        if (syncRef.current.isPlaying) player.play();
+      } catch {
+        // Player bereits freigegeben
+      }
+    });
+    return () => sub.remove();
+  }, [player]);
 
   useEffect(() => {
     if (isPlaying) {
@@ -231,6 +247,11 @@ export const PlayerScreen: React.FC = () => {
     ref.current = null;
     if (!p) return;
     try {
+      p.setActiveForLockScreen(false);
+    } catch {
+      // ignorieren
+    }
+    try {
       p.pause();
     } catch {
       // ignorieren
@@ -295,7 +316,8 @@ export const PlayerScreen: React.FC = () => {
 
         await setAudioModeAsync({
           playsInSilentMode: true,
-          shouldPlayInBackground: false,
+          shouldPlayInBackground: true,
+          interruptionMode: 'doNotMix',
         });
         if (!mounted) return;
 
@@ -328,6 +350,16 @@ export const PlayerScreen: React.FC = () => {
         {
           instrumentalPlayerRef.current = instPlayer;
           vocalPlayerRef.current = vocPlayer;
+          // Sperrbildschirm-/Benachrichtigungssteuerung: haelt unter Android die Wiedergabe im Hintergrund am Laufen
+          ensureNotificationPermission();
+          try {
+            instPlayer.setActiveForLockScreen(true, {
+              title: loaded.title,
+              artist: 'Karaoke Studio',
+            });
+          } catch {
+            // ignorieren
+          }
           if (route.params.autoPlay) {
             instPlayer.play();
             vocPlayer.play();
@@ -335,8 +367,24 @@ export const PlayerScreen: React.FC = () => {
           }
 
           if (pollTimerRef.current) clearInterval(pollTimerRef.current);
+          let mismatchPolls = 0;
           pollTimerRef.current = setInterval(() => {
             if (!instrumentalPlayerRef.current) return;
+            // Bedienung ueber Benachrichtigung/Sperrbildschirm betrifft nur die Instrumentalspur:
+            // Gesangsspur und Anzeige nachziehen (erst nach ca. 0,6 s Abweichung, um Eigenaktionen auszunehmen)
+            if (instrumentalPlayerRef.current.playing !== isPlayingRef.current) {
+              mismatchPolls += 1;
+              if (mismatchPolls >= 5) {
+                mismatchPolls = 0;
+                const nowPlaying = instrumentalPlayerRef.current.playing;
+                if (nowPlaying) vocalPlayerRef.current?.play();
+                else vocalPlayerRef.current?.pause();
+                isPlayingRef.current = nowPlaying;
+                setIsPlaying(nowPlaying);
+              }
+            } else {
+              mismatchPolls = 0;
+            }
             const curMs = Math.round(instrumentalPlayerRef.current.currentTime * 1000);
             const durMs = Math.round(instrumentalPlayerRef.current.duration * 1000);
             setPositionMs(curMs);

@@ -23,6 +23,7 @@ import { QueueSheet } from '../components/QueueSheet';
 import { usePlaybackQueue } from '../playback/PlaybackQueue';
 import { openQueueItem } from '../playback/openQueueItem';
 import { registerPlayer, stopAllPlayers } from '../playback/playerRegistry';
+import { ensureNotificationPermission } from '../playback/backgroundNotification';
 import { TransportIcon } from '../components/TransportIcon';
 import { RootStackParamList } from '../../App';
 
@@ -58,13 +59,20 @@ export const MediaPlayerScreen: React.FC = () => {
   const { width, height } = useWindowDimensions();
 
   const ownerId = useRef(`media-${Math.random().toString(36).slice(2)}`).current;
-  const player = useVideoPlayer(params.uri, (p) => {
-    p.loop = false;
-  });
+  const player = useVideoPlayer(
+    { uri: params.uri, metadata: { title: params.title, artist: 'Karaoke Studio' } },
+    (p) => {
+      p.loop = false;
+      // Hintergrundwiedergabe (Ton laeuft weiter) mit Benachrichtigung und Sperrbildschirm-Steuerung
+      p.staysActiveInBackground = true;
+      p.showNowPlayingNotification = true;
+    }
+  );
 
   // Start: zuerst alle anderen Player stoppen, dann diesen starten (keine Doppel-Wiedergabe)
   useEffect(() => {
     stopAllPlayers(ownerId);
+    ensureNotificationPermission();
     try {
       player.play();
     } catch {
