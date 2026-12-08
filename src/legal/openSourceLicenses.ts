@@ -122,7 +122,7 @@ export const OPEN_SOURCE_LICENSES: LicenseEntry[] = [
     text: mitText('Copyright (c) 2017 React Navigation Contributors'),
   },
   {
-    name: 'AndroidX Media3',
+    name: 'AndroidX Media3 (common, container, database, datasource, datasource-okhttp, decoder, effect, exoplayer, exoplayer-dash, -hls, -smoothstreaming, extractor, inspector, muxer, session, transformer, ui)',
     license: 'Apache License 2.0',
     copyright: 'Copyright The Android Open Source Project',
     url: 'https://github.com/androidx/media',
@@ -143,14 +143,14 @@ export const OPEN_SOURCE_LICENSES: LicenseEntry[] = [
     text: mitText('Copyright (c) Ultimate Vocal Remover developers (Anjok07, aufr33, tsurumeso)'),
   },
   {
-    name: 'Kotlin Standard Library',
+    name: 'Kotlin (stdlib, reflect, annotations)',
     license: 'Apache License 2.0',
     copyright: 'Copyright JetBrains s.r.o. and Kotlin Programming Language contributors',
     url: 'https://github.com/JetBrains/kotlin',
     text: apacheText('Copyright JetBrains s.r.o. and Kotlin Programming Language contributors'),
   },
   {
-    name: 'AndroidX (Jetpack)',
+    name: 'AndroidX / Jetpack (activity, annotation, appcompat, arch, autofill, biometric, cardview, collection, concurrent, constraintlayout, coordinatorlayout, core, customview, documentfile, drawerlayout, dynamicanimation, emoji2, exifinterface, fragment, graphics-shapes, interpolator, lifecycle, loader, media, profileinstaller, recyclerview, savedstate, startup, swiperefreshlayout, tracing, transition, vectordrawable, versionedparcelable, viewpager, window)',
     license: 'Apache License 2.0',
     copyright: 'Copyright The Android Open Source Project',
     url: 'https://developer.android.com/jetpack/androidx',
@@ -233,4 +233,171 @@ export const OPEN_SOURCE_LICENSES: LicenseEntry[] = [
     url: 'https://www.boost.org',
     text: boostText('Copyright Boost contributors'),
   },
+  {
+    name: 'kotlinx.coroutines',
+    license: 'Apache License 2.0',
+    copyright: 'Copyright 2000-2024 JetBrains s.r.o. and contributors',
+    url: 'https://github.com/Kotlin/kotlinx.coroutines',
+    text: apacheText('Copyright 2000-2024 JetBrains s.r.o. and contributors'),
+  },
+  {
+    name: 'JetBrains Annotations',
+    license: 'Apache License 2.0',
+    copyright: 'Copyright 2000-2021 JetBrains s.r.o.',
+    url: 'https://github.com/JetBrains/java-annotations',
+    text: apacheText('Copyright 2000-2021 JetBrains s.r.o.'),
+  },
+  {
+    name: 'Lottie for Android',
+    license: 'Apache License 2.0',
+    copyright: 'Copyright 2018 Airbnb, Inc.',
+    url: 'https://github.com/airbnb/lottie-android',
+    text: apacheText('Copyright 2018 Airbnb, Inc.'),
+  },
+  {
+    name: 'fbjni',
+    license: 'Apache License 2.0',
+    copyright: 'Copyright (c) Meta Platforms, Inc. and affiliates.',
+    url: 'https://github.com/facebookincubator/fbjni',
+    text: apacheText('Copyright (c) Meta Platforms, Inc. and affiliates.'),
+  },
+  {
+    name: 'Gson',
+    license: 'Apache License 2.0',
+    copyright: 'Copyright 2008 Google Inc.',
+    url: 'https://github.com/google/gson',
+    text: apacheText('Copyright 2008 Google Inc.'),
+  },
+  {
+    name: 'Guava (guava, failureaccess, listenablefuture)',
+    license: 'Apache License 2.0',
+    copyright: 'Copyright (C) The Guava Authors',
+    url: 'https://github.com/google/guava',
+    text: apacheText('Copyright (C) The Guava Authors'),
+  },
+  {
+    name: 'Error Prone Annotations',
+    license: 'Apache License 2.0',
+    copyright: 'Copyright 2015 The Error Prone Authors',
+    url: 'https://github.com/google/error-prone',
+    text: apacheText('Copyright 2015 The Error Prone Authors'),
+  },
+  {
+    name: 'J2ObjC Annotations',
+    license: 'Apache License 2.0',
+    copyright: 'Copyright Google Inc.',
+    url: 'https://github.com/google/j2objc',
+    text: apacheText('Copyright Google Inc.'),
+  },
+  {
+    name: 'Square zstd-kmp',
+    license: 'Apache License 2.0',
+    copyright: 'Copyright Square, Inc.',
+    url: 'https://github.com/square/zstd-kmp',
+    text: apacheText('Copyright Square, Inc.'),
+  },
+  {
+    name: 'Apache Commons Codec',
+    license: 'Apache License 2.0',
+    copyright: 'Copyright The Apache Software Foundation',
+    url: 'https://commons.apache.org/proper/commons-codec/',
+    text: apacheText('Copyright The Apache Software Foundation'),
+  },
+  {
+    name: 'Apache Commons IO',
+    license: 'Apache License 2.0',
+    copyright: 'Copyright The Apache Software Foundation',
+    url: 'https://commons.apache.org/proper/commons-io/',
+    text: apacheText('Copyright The Apache Software Foundation'),
+  },
+  {
+    name: 'javax.inject',
+    license: 'Apache License 2.0',
+    copyright: 'Copyright The javax.inject authors',
+    url: 'https://github.com/javax-inject/javax-inject',
+    text: apacheText('Copyright The javax.inject authors'),
+  },
+  {
+    name: 'JSpecify',
+    license: 'Apache License 2.0',
+    copyright: 'Copyright 2018-2023 The JSpecify Authors',
+    url: 'https://github.com/jspecify/jspecify',
+    text: apacheText('Copyright 2018-2023 The JSpecify Authors'),
+  },
+  {
+    name: 'Infer Annotations',
+    license: 'MIT License',
+    copyright: 'Copyright (c) Meta Platforms, Inc. and affiliates.',
+    url: 'https://github.com/facebook/infer',
+    text: mitText('Copyright (c) Meta Platforms, Inc. and affiliates.'),
+  },
+  {
+    name: 'Yoga (proguard-annotations)',
+    license: 'MIT License',
+    copyright: 'Copyright (c) Meta Platforms, Inc. and affiliates.',
+    url: 'https://github.com/facebook/yoga',
+    text: mitText('Copyright (c) Meta Platforms, Inc. and affiliates.'),
+  },
+  {
+    name: 'Checker Framework Qualifiers',
+    license: 'MIT License',
+    copyright: 'Copyright 2004-present by the Checker Framework developers',
+    url: 'https://github.com/typetools/checker-framework',
+    text: mitText('Copyright 2004-present by the Checker Framework developers'),
+  },
+  {
+    name: 'Brotli (dec)',
+    license: 'MIT License',
+    copyright: 'Copyright 2015 Google Inc. All Rights Reserved.',
+    url: 'https://github.com/google/brotli',
+    text: mitText('Copyright 2015 Google Inc. All Rights Reserved.'),
+  },
+  {
+    name: 'pika',
+    license: 'MIT License',
+    copyright: 'Copyright (c) pika contributors',
+    url: 'https://github.com/lukmccall/pika',
+    text: mitText('Copyright (c) pika contributors'),
+  },
+  {
+    name: 'JSR 305 (findbugs jsr305)',
+    license: 'BSD 3-Clause License',
+    copyright: 'Copyright (c) 2007-2009, JSR305 expert group',
+    url: 'https://github.com/amaembo/jsr-305',
+    text: bsd3Text('Copyright (c) 2007-2009, JSR305 expert group. All rights reserved.', 'the JSR305 expert group'),
+  },
+  {
+    name: 'Bolts (bolts-tasks)',
+    license: 'BSD 3-Clause License',
+    copyright: 'Copyright (c) 2013-present, Facebook, Inc.',
+    url: 'https://github.com/BoltsFramework/Bolts-Android',
+    text: bsd3Text('Copyright (c) 2013-present, Facebook, Inc. All rights reserved.', 'Facebook'),
+  },
 ];
+
+export type LicenseKind = 'apache' | 'mit' | 'bsd3' | 'other';
+
+/** Lizenztext fuer ein automatisch erfasstes Paket (Rechteinhaber laut Paketangabe). */
+export const textForKind = (
+  kind: LicenseKind,
+  copyright: string,
+  licenseName: string,
+  url: string
+): string => {
+  if (kind === 'apache') return apacheText(copyright);
+  if (kind === 'mit') return mitText(copyright);
+  if (kind === 'bsd3') return bsd3Text(copyright, copyright.replace(/^Copyright\s*(\(c\)\s*)?[\d\s,-]*/i, '') || 'the copyright holder');
+  return `${licenseName}\n\n${copyright}\n\n${url}`;
+};
+
+// In React Native eingebaute C++-Bibliotheken stehen nicht in der Gradle-Liste und bleiben immer sichtbar
+const ALWAYS_SHOWN = ['Folly', 'fmt', 'glog (Google Logging Library)', 'double-conversion', 'Boost C++ Libraries'];
+
+/** Die sechs Hauptkomponenten */
+export const MAIN_LICENSES: LicenseEntry[] = OPEN_SOURCE_LICENSES.slice(0, 6);
+/** C++-Bibliotheken von React Native */
+export const CPP_LICENSES: LicenseEntry[] = OPEN_SOURCE_LICENSES.filter((e) => ALWAYS_SHOWN.includes(e.name));
+/** Handgepflegte Android-Liste, nur genutzt, wenn die automatische Erfassung fehlt */
+export const NATIVE_FALLBACK: LicenseEntry[] = OPEN_SOURCE_LICENSES.slice(6).filter(
+  (e) => !ALWAYS_SHOWN.includes(e.name)
+);
