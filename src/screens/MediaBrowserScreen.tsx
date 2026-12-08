@@ -25,6 +25,7 @@ import {
   FolderSelection,
   loadFolderSelection,
 } from '../services/media/mediaFolders';
+import { usePro } from '../pro/ProContext';
 import { importMediaFromUri } from '../services/audio/mediaImporter';
 import { QueueItem, usePlaybackQueue } from '../playback/PlaybackQueue';
 import { openQueueItem } from '../playback/openQueueItem';
@@ -77,6 +78,7 @@ const toQueueItem = (item: MediaItem): QueueItem => ({
 
 export const MediaBrowserScreen: React.FC = () => {
   const navigation = useNavigation<NavProp>();
+  const pro = usePro();
   const { colors } = useTheme();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
@@ -139,6 +141,7 @@ export const MediaBrowserScreen: React.FC = () => {
   };
 
   const makeKaraoke = async (item: MediaItem) => {
+    if (!pro.requireImport()) return;
     setBusyId(item.id);
     try {
       const imported = await importMediaFromUri(item.uri, item.name);

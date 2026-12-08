@@ -26,6 +26,7 @@ import { createStems } from '../services/audio/stemSeparation';
 import { generateSyncedLyricsWithGemini } from '../services/ai/geminiLyrics';
 import { useTheme } from '../theme/ThemeContext';
 import { useI18n } from '../i18n/I18nContext';
+import { usePro } from '../pro/ProContext';
 import { StudioButton } from '../components/StudioButton';
 import { RootStackParamList } from '../../App';
 
@@ -35,6 +36,7 @@ type NavProp = NativeStackNavigationProp<RootStackParamList, 'StudioSetup'>;
 export const StudioSetupScreen: React.FC = () => {
   const route = useRoute<SetupRouteProp>();
   const navigation = useNavigation<NavProp>();
+  const pro = usePro();
   const { imported } = route.params;
   const { colors } = useTheme();
   const { t, locale } = useI18n();
@@ -60,6 +62,7 @@ export const StudioSetupScreen: React.FC = () => {
   };
 
   const handleStartProcessing = async () => {
+    if (!pro.requireImport()) return;
     try {
       const geminiKey = enableAiLyrics ? await getGeminiApiKey() : null;
 
@@ -138,6 +141,7 @@ export const StudioSetupScreen: React.FC = () => {
       };
 
       await saveProject(newProject);
+      await pro.registerImport();
       setStep('ready');
       navigation.replace('Player', { projectId: newProject.id });
     } catch (err) {

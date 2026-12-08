@@ -15,6 +15,7 @@ import { useFocusEffect, useNavigation, useRoute, RouteProp } from '@react-navig
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import * as ScreenOrientation from 'expo-screen-orientation';
+import { usePro } from '../pro/ProContext';
 import { importMediaFromUri } from '../services/audio/mediaImporter';
 import { useTheme } from '../theme/ThemeContext';
 import { useI18n } from '../i18n/I18nContext';
@@ -30,7 +31,6 @@ import { RootStackParamList } from '../../App';
 type NavProp = NativeStackNavigationProp<RootStackParamList, 'MediaPlayer'>;
 type RouteP = RouteProp<RootStackParamList, 'MediaPlayer'>;
 
-const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 const formatTime = (sec: number): string => {
   const total = Math.max(0, Math.floor(sec));
@@ -41,12 +41,12 @@ const formatTime = (sec: number): string => {
 
 export const MediaPlayerScreen: React.FC = () => {
   const navigation = useNavigation<NavProp>();
+  const pro = usePro();
   const { params } = useRoute<RouteP>();
   const { colors } = useTheme();
   const { t } = useI18n();
 
   const [landscape, setLandscape] = useState(false);
-  const [speed, setSpeed] = useState(1);
   const [busy, setBusy] = useState(false);
   const [positionSec, setPositionSec] = useState(0);
   const [durationSec, setDurationSec] = useState(0);
@@ -118,10 +118,6 @@ export const MediaPlayerScreen: React.FC = () => {
     navigation.setOptions({ title: params.title });
   }, [navigation, params.title]);
 
-  useEffect(() => {
-    player.playbackRate = speed;
-  }, [player, speed]);
-
   // Position, Dauer und Zustand abfragen; am Ende zurueck an den Anfang
   useEffect(() => {
     const id = setInterval(() => {
@@ -181,6 +177,7 @@ export const MediaPlayerScreen: React.FC = () => {
   }, [landscape, navigation]);
 
   const makeKaraoke = async () => {
+    if (!pro.requireImport()) return;
     setBusy(true);
     try {
       player.pause();
@@ -246,7 +243,7 @@ export const MediaPlayerScreen: React.FC = () => {
 
   if (!isVideo) {
     // Platz fuer Kopfzeile, Titel und Bedienelemente freihalten, damit das Cover nicht abgeschnitten wird
-    const coverSize = Math.max(140, Math.min(width - 56, height - 500, 340));
+    const coverSize = Math.max(140, Math.min(width - 56, height - 490, 360));
     return (
       <SafeAreaView
         edges={['bottom', 'left', 'right']}
@@ -313,31 +310,6 @@ export const MediaPlayerScreen: React.FC = () => {
 
           {queueRow}
 
-          <View style={styles.speedRow}>
-            {SPEEDS.map((sp) => (
-              <TouchableOpacity
-                key={sp}
-                onPress={() => setSpeed(sp)}
-                style={[
-                  styles.speedChip,
-                  {
-                    backgroundColor: speed === sp ? colors.accent : colors.surface,
-                    borderColor: colors.border,
-                  },
-                ]}
-              >
-                <Text
-                  style={{
-                    color: speed === sp ? colors.accentText : colors.textPrimary,
-                    fontWeight: '700',
-                    fontSize: 12,
-                  }}
-                >
-                  {sp}x
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
 
           <StudioButton icon="🎤" label={t.mediaMakeKaraoke} loading={busy} onPress={makeKaraoke} />
         </View>
@@ -378,31 +350,6 @@ export const MediaPlayerScreen: React.FC = () => {
 
       {!landscape ? (
         <View style={styles.controls}>
-          <View style={styles.speedRow}>
-            {SPEEDS.map((s) => (
-              <TouchableOpacity
-                key={s}
-                onPress={() => setSpeed(s)}
-                style={[
-                  styles.speedChip,
-                  {
-                    backgroundColor: speed === s ? colors.accent : colors.surface,
-                    borderColor: colors.border,
-                  },
-                ]}
-              >
-                <Text
-                  style={{
-                    color: speed === s ? colors.accentText : colors.textPrimary,
-                    fontWeight: '700',
-                    fontSize: 12,
-                  }}
-                >
-                  {s}x
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
           {queueRow}
           <View style={{ flexDirection: 'row', gap: 10 }}>
             {isVideo ? (
@@ -431,7 +378,15 @@ export const MediaPlayerScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  audioMain: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 20 },
+  audioMain: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+    paddingTop: 36,
+    paddingBottom: 16,
+    gap: 20,
+  },
   coverBox: {
     borderRadius: 20,
     borderWidth: 1,
@@ -460,6 +415,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   controls: { padding: 16, gap: 12 },
-  speedRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  speedChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14, borderWidth: 1 },
 });

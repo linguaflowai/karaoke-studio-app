@@ -15,6 +15,8 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { loadFolderSelection } from '../services/media/mediaFolders';
 import { LicensesModal } from '../components/LicensesModal';
+import { usePro } from '../pro/ProContext';
+import { fillTemplate } from '../pro/fillTemplate';
 import { RootStackParamList } from '../../App';
 import {
   deleteGeminiApiKey,
@@ -34,6 +36,7 @@ export const SettingsScreen: React.FC = () => {
   const { t, preference: langPref, setPreference: setLangPref } = useI18n();
 
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const pro = usePro();
   const [licensesVisible, setLicensesVisible] = useState(false);
   const [folderCount, setFolderCount] = useState<number | null>(null);
   useFocusEffect(
@@ -90,6 +93,23 @@ export const SettingsScreen: React.FC = () => {
     return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
+        {/* Vollversion */}
+        <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>⭐ {t.proCardTitle}</Text>
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={[styles.label, { color: colors.textPrimary }]}>
+            {pro.isPro
+              ? t.proStatusPro
+              : fillTemplate(t.proStatusTrial, { n: pro.remaining, max: pro.limit })}
+          </Text>
+          {!pro.isPro ? <StudioButton label={t.proUnlockBtn} onPress={pro.openUpgrade} /> : null}
+          <StudioButton
+            variant="secondary"
+            label={t.proRestoreBtn}
+            loading={pro.busy}
+            onPress={pro.restore}
+          />
+        </View>
+
         {/* Medienbibliothek */}
         <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>
           📁 {t.mediaFoldersSection}
@@ -312,6 +332,14 @@ export const SettingsScreen: React.FC = () => {
             />
           </View>
         </View>
+
+        {/* Hilfe */}
+        <TouchableOpacity
+          onPress={() => navigation.navigate('Help')}
+          style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        >
+          <Text style={[styles.label, { color: colors.textPrimary }]}>❓ {t.helpTitle}</Text>
+        </TouchableOpacity>
 
         {/* Open-Source-Lizenzen (ganz unten) */}
         <TouchableOpacity

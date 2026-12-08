@@ -22,6 +22,8 @@ import { pickAndImportLocalMedia } from '../services/audio/mediaImporter';
 import { useTheme } from '../theme/ThemeContext';
 import { useI18n } from '../i18n/I18nContext';
 import { StudioButton } from '../components/StudioButton';
+import { usePro } from '../pro/ProContext';
+import { fillTemplate } from '../pro/fillTemplate';
 import { RootStackParamList } from '../../App';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList, 'Library'>;
@@ -35,6 +37,7 @@ const formatDuration = (ms: number): string => {
 
 export const LibraryScreen: React.FC = () => {
   const navigation = useNavigation<NavProp>();
+  const pro = usePro();
   const { colors } = useTheme();
   const { t } = useI18n();
 
@@ -55,6 +58,7 @@ export const LibraryScreen: React.FC = () => {
   );
 
   const handleImport = async () => {
+    if (!pro.requireImport()) return;
     setImporting(true);
     try {
       const imported = await pickAndImportLocalMedia();
@@ -174,6 +178,14 @@ export const LibraryScreen: React.FC = () => {
           <Text style={{ color: colors.textPrimary, fontSize: 16 }}>⚙️</Text>
         </TouchableOpacity>
       </View>
+
+      {!pro.isPro ? (
+        <TouchableOpacity onPress={pro.openUpgrade} activeOpacity={0.7} style={{ paddingHorizontal: 20, paddingBottom: 6 }}>
+          <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
+            {fillTemplate(t.proStatusTrial, { n: pro.remaining, max: pro.limit })}
+          </Text>
+        </TouchableOpacity>
+      ) : null}
 
       <View style={styles.importBar}>
         <StudioButton
