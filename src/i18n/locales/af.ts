@@ -41,6 +41,7 @@ export const af: Partial<TranslationStrings> = {
   mediaFoldersSelected: "geselekteer",
   mediaFoldersFiles: "lêers",
   mediaFoldersEmpty: "Geen media gevind nie. Verleen asseblief toegang tot oudio en video.",
+  mediaFoldersNoInfo: "Geen vouerinligting is vir die lêers beskikbaar nie. Die toepassing is waarskynlik gebou sonder die huidige KaraokeExportModule.kt. Werk asseblief die lêer op en bou die APK weer.",
   mediaSortDate: "Nuutste",
   mediaSortName: "Naam",
   mediaPlayerTitle: "Terugspeel",

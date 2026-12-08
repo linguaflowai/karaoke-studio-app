@@ -41,6 +41,7 @@ export const sk: Partial<TranslationStrings> = {
   mediaFoldersSelected: "vybrané",
   mediaFoldersFiles: "súbory",
   mediaFoldersEmpty: "Nenašli sa žiadne médiá. Povoľte prístup k audiu a videu.",
+  mediaFoldersNoInfo: "Pre tieto súbory nie sú k dispozícii žiadne informácie o priečinku. Aplikácia bola pravdepodobne zostavená bez aktuálneho modulu KaraokeExportModule.kt. Aktualizujte tento súbor a znova vytvorte APK.",
   mediaSortDate: "Najnovšie",
   mediaSortName: "Názov",
   mediaPlayerTitle: "Prehrávanie",

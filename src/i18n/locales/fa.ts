@@ -41,6 +41,7 @@ export const fa: Partial<TranslationStrings> = {
   mediaFoldersSelected: "انتخاب‌شده",
   mediaFoldersFiles: "فایل",
   mediaFoldersEmpty: "رسانه‌ای یافت نشد. لطفاً اجازه دسترسی به فایل‌های صوتی و تصویری را بدهید.",
+  mediaFoldersNoInfo: "هیچ اطلاعاتی از پوشه‌ها برای این فایل‌ها موجود نیست. احتمالاً برنامه بدون فایل KaraokeExportModule.kt فعلی ساخته شده است. لطفاً فایل را به‌روزرسانی کرده و APK را دوباره بسازید.",
   mediaSortDate: "جدیدترین",
   mediaSortName: "نام",
   mediaPlayerTitle: "پخش",

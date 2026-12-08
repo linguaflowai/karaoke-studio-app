@@ -41,6 +41,7 @@ export const he: Partial<TranslationStrings> = {
   mediaFoldersSelected: "נבחרו",
   mediaFoldersFiles: "קבצים",
   mediaFoldersEmpty: "לא נמצאה מדיה. נא לאפשר גישה לקבצי אודיו ווידאו.",
+  mediaFoldersNoInfo: "לא קיים מידע על תיקיות עבור הקבצים. ככל הנראה, האפליקציה נבנתה ללא הקובץ העדכני KaraokeExportModule.kt. יש לעדכן את הקובץ ולבנות מחדש את ה-APK.",
   mediaSortDate: "החדשים ביותר",
   mediaSortName: "שם",
   mediaPlayerTitle: "ניגון",

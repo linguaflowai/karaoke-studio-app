@@ -41,6 +41,7 @@ export const sw: Partial<TranslationStrings> = {
   mediaFoldersSelected: "zilizoteuliwa",
   mediaFoldersFiles: "faili",
   mediaFoldersEmpty: "Hakuna midia iliyopatikana. Tafadhali ruhusu ufikiaji wa sauti na video.",
+  mediaFoldersNoInfo: "Hakuna taarifa za folda zinazopatikana kwa faili hizi. Inawezekana programu ilijengwa bila KaraokeExportModule.kt ya sasa. Tafadhali sasisha faili na ujenge upya APK.",
   mediaSortDate: "Mpya zaidi",
   mediaSortName: "Jina",
   mediaPlayerTitle: "Uchezaji",

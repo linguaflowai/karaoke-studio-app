@@ -41,6 +41,7 @@ export const am: Partial<TranslationStrings> = {
   mediaFoldersSelected: "ተመርጧል",
   mediaFoldersFiles: "ፋይሎች",
   mediaFoldersEmpty: "ምንም ሚዲያ አልተገኘም። እባክዎ የድምጽ እና የቪዲዮ መዳረሻ ይፍቀዱ።",
+  mediaFoldersNoInfo: "ለፋይሎቹ ምንም የአቃፊ መረጃ የለም። አፕሊኬሽኑ ምናልባት የተገነባው አሁን ባለው KaraokeExportModule.kt ሳይካተት ሊሆን ይችላል። እባክዎ ፋይሉን ያዘምኑ እና APK እንደገና ይገንቡ።",
   mediaSortDate: "አዲስ",
   mediaSortName: "ስም",
   mediaPlayerTitle: "ማጫወቻ",

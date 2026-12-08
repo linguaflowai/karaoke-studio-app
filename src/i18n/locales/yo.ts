@@ -41,6 +41,7 @@ export const yo: Partial<TranslationStrings> = {
   mediaFoldersSelected: "tí a yàn",
   mediaFoldersFiles: "àwọn fáìlì",
   mediaFoldersEmpty: "Kò sí media tí a rí. Jọ̀wọ́ fún àṣẹ láti wọlé sí ohùn àti fídíò.",
+  mediaFoldersNoInfo: "Ko si alaye folda fun awọn faili naa. O ṣee ṣe pe a kọ app naa laisi KaraokeExportModule.kt ti isisiyi. Jọwọ ṣe imudojuiwọn faili naa ki o si tun APK naa kọ.",
   mediaSortDate: "Tuntun jùlọ",
   mediaSortName: "Orúkọ",
   mediaPlayerTitle: "Ìṣàfihàn",

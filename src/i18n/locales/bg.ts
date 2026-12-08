@@ -41,6 +41,7 @@ export const bg: Partial<TranslationStrings> = {
   mediaFoldersSelected: "избрани",
   mediaFoldersFiles: "файла",
   mediaFoldersEmpty: "Не са намерени медийни файлове. Моля, разрешете достъп до аудио и видео.",
+  mediaFoldersNoInfo: "Няма налична информация за папките на файловете. Приложението вероятно е компилирано без текущия KaraokeExportModule.kt. Моля, актуализирайте файла и прекомпилирайте APK файла.",
   mediaSortDate: "Най-нови",
   mediaSortName: "Име",
   mediaPlayerTitle: "Възпроизвеждане",

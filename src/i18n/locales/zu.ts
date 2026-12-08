@@ -41,6 +41,7 @@ export const zu: Partial<TranslationStrings> = {
   mediaFoldersSelected: "kukhethiwe",
   mediaFoldersFiles: "amafayela",
   mediaFoldersEmpty: "Ayitholakalanga imidiya. Sicela uvumele ukufinyelela kumsindo nevidiyo.",
+  mediaFoldersNoInfo: "Alukho ulwazi lwefolda olutholakalayo ngala mafayela. Uhlelo lokusebenza kungenzeka lwakhiwe ngaphandle kwe-KaraokeExportModule.kt yamanje. Sicela ubuyekeze ifayela bese wakha kabusha i-APK.",
   mediaSortDate: "Okusha kakhulu",
   mediaSortName: "Igama",
   mediaPlayerTitle: "Ukudlala",
