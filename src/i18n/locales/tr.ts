@@ -41,6 +41,7 @@ export const tr: Partial<TranslationStrings> = {
   mediaFoldersSelected: "seçildi",
   mediaFoldersFiles: "dosya",
   mediaFoldersEmpty: "Medya bulunamadı. Lütfen ses ve video erişimine izin verin.",
+  mediaFoldersNoInfo: "Dosyalar için klasör bilgisi mevcut değil. Uygulama büyük olasılıkla güncel KaraokeExportModule.kt dosyası olmadan derlenmiş. Lütfen dosyayı güncelleyin ve APK'yı yeniden oluşturun.",
   mediaSortDate: "En yeni",
   mediaSortName: "İsim",
   mediaPlayerTitle: "Oynatma",

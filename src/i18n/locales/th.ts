@@ -41,6 +41,7 @@ export const th: Partial<TranslationStrings> = {
   mediaFoldersSelected: "เลือกแล้ว",
   mediaFoldersFiles: "ไฟล์",
   mediaFoldersEmpty: "ไม่พบสื่อ กรุณาอนุญาตให้เข้าถึงไฟล์เสียงและวิดีโอ",
+  mediaFoldersNoInfo: "ไม่มีข้อมูลโฟลเดอร์สำหรับไฟล์เหล่านี้ แอปนี้น่าจะถูกสร้างขึ้นโดยไม่มี KaraokeExportModule.kt เวอร์ชันปัจจุบัน โปรดอัปเดตไฟล์และสร้าง APK ใหม่",
   mediaSortDate: "ใหม่ล่าสุด",
   mediaSortName: "ชื่อ",
   mediaPlayerTitle: "การเล่น",

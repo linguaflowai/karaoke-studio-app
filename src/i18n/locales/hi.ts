@@ -41,6 +41,7 @@ export const hi: Partial<TranslationStrings> = {
   mediaFoldersSelected: "चुने गए",
   mediaFoldersFiles: "फ़ाइलें",
   mediaFoldersEmpty: "कोई मीडिया नहीं मिला। कृपया ऑडियो और वीडियो एक्सेस की अनुमति दें।",
+  mediaFoldersNoInfo: "फ़ाइलों के लिए कोई फ़ोल्डर जानकारी उपलब्ध नहीं है। संभव है कि ऐप को मौजूदा KaraokeExportModule.kt के बिना बनाया गया हो। कृपया फ़ाइल को अपडेट करें और APK को फिर से बिल्ड करें।",
   mediaSortDate: "सबसे नया",
   mediaSortName: "नाम",
   mediaPlayerTitle: "प्लेबैक",

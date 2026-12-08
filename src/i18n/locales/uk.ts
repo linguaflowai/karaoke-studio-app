@@ -41,6 +41,7 @@ export const uk: Partial<TranslationStrings> = {
   mediaFoldersSelected: "вибрано",
   mediaFoldersFiles: "файли",
   mediaFoldersEmpty: "Медіафайлів не знайдено. Будь ласка, надайте доступ до аудіо та відео.",
+  mediaFoldersNoInfo: "Інформація про папки для цих файлів відсутня. Додаток, імовірно, було зібрано без актуального модуля KaraokeExportModule.kt. Будь ласка, оновіть файл і перезберіть APK.",
   mediaSortDate: "Найновіші",
   mediaSortName: "Назва",
   mediaPlayerTitle: "Відтворення",

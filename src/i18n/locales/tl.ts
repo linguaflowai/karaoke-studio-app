@@ -41,6 +41,7 @@ export const tl: Partial<TranslationStrings> = {
   mediaFoldersSelected: "napili",
   mediaFoldersFiles: "mga file",
   mediaFoldersEmpty: "Walang nakitang media. Mangyaring payagan ang pag-access sa audio at video.",
+  mediaFoldersNoInfo: "Walang impormasyon ng folder na available para sa mga file. Malamang na binuo ang app nang wala ang kasalukuyang KaraokeExportModule.kt. Pakia-update ang file at muling buuin ang APK.",
   mediaSortDate: "Pinakabago",
   mediaSortName: "Pangalan",
   mediaPlayerTitle: "Playback",
