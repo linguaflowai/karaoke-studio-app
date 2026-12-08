@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  BackHandler,
   FlatList,
   StyleSheet,
   Text,
@@ -19,6 +20,11 @@ import {
   pickMediaFile,
   requestMediaPermission,
 } from '../services/media/mediaLibrary';
+import {
+  applyFolderSelection,
+  FolderSelection,
+  loadFolderSelection,
+} from '../services/media/mediaFolders';
 import { importMediaFromUri } from '../services/audio/mediaImporter';
 import { QueueItem, usePlaybackQueue } from '../playback/PlaybackQueue';
 import { openQueueItem } from '../playback/openQueueItem';
@@ -29,7 +35,18 @@ import { StudioButton } from '../components/StudioButton';
 import { RootStackParamList } from '../../App';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList, 'MediaBrowser'>;
-type Filter = 'all' | 'audio' | 'video';
+type Section = 'audio' | 'video';
+type AudioView = 'artists' | 'albums' | 'genres' | 'tracks';
+type GroupView = Exclude<AudioView, 'tracks'>;
+interface Group {
+  key: string;
+  label: string;
+  count: number;
+  sub: string;
+}
+
+const groupKeyOf = (item: MediaItem, view: GroupView): string =>
+  view === 'artists' ? item.artist : view === 'albums' ? item.album : item.genre;
 type Sort = 'date' | 'name';
 
 const formatDuration = (ms: number): string => {
@@ -70,7 +87,10 @@ export const MediaBrowserScreen: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [allowed, setAllowed] = useState(true);
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
+  const [section, setSection] = useState<Section>('audio');
+  const [audioView, setAudioView] = useState<AudioView>('artists');
+  const [group, setGroup] = useState<{ view: GroupView; key: string; label: string } | null>(null);
+  const [folderSel, setFolderSel] = useState<FolderSelection>(null);
   const [sort, setSort] = useState<Sort>('date');
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -80,7 +100,9 @@ export const MediaBrowserScreen: React.FC = () => {
       const ok = await hasMediaPermission();
       setAllowed(ok);
       if (ok) {
-        setItems(await listDeviceMedia());
+        const [list, sel] = await Promise.all([listDeviceMedia(), loadFolderSelection()]);
+        setItems(list);
+        setFolderSel(sel);
       }
     } catch (e) {
       Alert.alert(t.appName, e instanceof Error ? e.message : String(e));
@@ -137,18 +159,70 @@ export const MediaBrowserScreen: React.FC = () => {
     }
   };
 
-  const visible = useMemo(() => {
+  const scoped = useMemo(() => applyFolderSelection(items, folderSel), [items, folderSel]);
+
+  const sectionItems = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = items.filter(
+    const list = scoped.filter(
       (i) =>
-        (filter === 'all' || i.kind === filter) &&
-        (q === '' || i.name.toLowerCase().includes(q) || i.artist.toLowerCase().includes(q))
+        i.kind === section &&
+        (q === '' ||
+          i.name.toLowerCase().includes(q) ||
+          i.artist.toLowerCase().includes(q) ||
+          i.album.toLowerCase().includes(q) ||
+          i.genre.toLowerCase().includes(q))
     );
     list.sort((a, b) =>
       sort === 'name' ? a.title.localeCompare(b.title) : b.added - a.added
     );
     return list;
-  }, [items, query, filter, sort]);
+  }, [scoped, query, section, sort]);
+
+  const showGroups = section === 'audio' && audioView !== 'tracks' && !group;
+
+  const groups = useMemo<Group[]>(() => {
+    if (!showGroups || audioView === 'tracks') return [];
+    const map = new Map<string, { count: number; artist: string }>();
+    for (const i of sectionItems) {
+      const key = groupKeyOf(i, audioView);
+      const entry = map.get(key) ?? { count: 0, artist: i.artist };
+      entry.count += 1;
+      map.set(key, entry);
+    }
+    return Array.from(map.entries())
+      .map(([key, v]) => ({
+        key,
+        label: key === '' ? t.mediaUnknown : key,
+        count: v.count,
+        sub: audioView === 'albums' ? v.artist : '',
+      }))
+      .sort((a, b) => {
+        // "Unbekannt" ans Ende
+        if (a.key === '' && b.key !== '') return 1;
+        if (b.key === '' && a.key !== '') return -1;
+        return a.label.localeCompare(b.label);
+      });
+  }, [showGroups, audioView, sectionItems, t.mediaUnknown]);
+
+  // Titel, die gerade angezeigt bzw. bei "Alle abspielen" verwendet werden
+  const visible = useMemo(
+    () => (group ? sectionItems.filter((i) => groupKeyOf(i, group.view) === group.key) : sectionItems),
+    [group, sectionItems]
+  );
+
+  // Zurueck-Taste schliesst zuerst die geoeffnete Gruppe
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (group) {
+          setGroup(null);
+          return true;
+        }
+        return false;
+      });
+      return () => sub.remove();
+    }, [group])
+  );
 
   const chip = (label: string, active: boolean, onPress: () => void) => (
     <TouchableOpacity
@@ -256,15 +330,49 @@ export const MediaBrowserScreen: React.FC = () => {
       />
 
       <View style={styles.chips}>
-        {chip(t.mediaTabAll, filter === 'all', () => setFilter('all'))}
-        {chip(`🎵 ${t.mediaTabAudio}`, filter === 'audio', () => setFilter('audio'))}
-        {chip(`🎬 ${t.mediaTabVideo}`, filter === 'video', () => setFilter('video'))}
+        {chip(`🎵 ${t.mediaTabAudio}`, section === 'audio', () => {
+          setSection('audio');
+          setGroup(null);
+        })}
+        {chip(`🎬 ${t.mediaTabVideo}`, section === 'video', () => {
+          setSection('video');
+          setGroup(null);
+        })}
         <View style={{ marginLeft: 'auto' }}>
           {chip(sort === 'date' ? t.mediaSortDate : t.mediaSortName, false, () =>
             setSort(sort === 'date' ? 'name' : 'date')
           )}
         </View>
       </View>
+
+      {section === 'audio' ? (
+        <View style={[styles.chips, { paddingTop: 0 }]}>
+          {chip(t.mediaViewArtists, audioView === 'artists', () => {
+            setAudioView('artists');
+            setGroup(null);
+          })}
+          {chip(t.mediaViewAlbums, audioView === 'albums', () => {
+            setAudioView('albums');
+            setGroup(null);
+          })}
+          {chip(t.mediaViewGenres, audioView === 'genres', () => {
+            setAudioView('genres');
+            setGroup(null);
+          })}
+          {chip(t.mediaViewTracks, audioView === 'tracks', () => {
+            setAudioView('tracks');
+            setGroup(null);
+          })}
+        </View>
+      ) : null}
+
+      {group ? (
+        <TouchableOpacity onPress={() => setGroup(null)} style={styles.groupBack} hitSlop={8}>
+          <Text numberOfLines={1} style={{ color: colors.accent, fontWeight: '800', fontSize: 15 }}>
+            ‹ {group.label}
+          </Text>
+        </TouchableOpacity>
+      ) : null}
 
       <View style={styles.actions}>
         <TouchableOpacity
@@ -299,19 +407,57 @@ export const MediaBrowserScreen: React.FC = () => {
           <ActivityIndicator size="large" color={colors.accent} />
         </View>
       ) : (
-        <FlatList
-          data={visible}
-          keyExtractor={(i) => i.id}
-          renderItem={renderItem}
-          refreshing={loading}
-          onRefresh={load}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 90, gap: 8 }}
-          ListEmptyComponent={
-            <Text style={{ color: colors.textSecondary, textAlign: 'center', marginTop: 40 }}>
-              {t.mediaEmpty}
-            </Text>
-          }
-        />
+        showGroups ? (
+          <FlatList
+            data={groups}
+            keyExtractor={(g) => `g-${g.key}`}
+            refreshing={loading}
+            onRefresh={load}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 90, gap: 8 }}
+            ListEmptyComponent={
+              <Text style={{ color: colors.textSecondary, textAlign: 'center', marginTop: 40 }}>
+                {t.mediaEmpty}
+              </Text>
+            }
+            renderItem={({ item: g }) => (
+              <TouchableOpacity
+                onPress={() =>
+                  setGroup({ view: audioView as GroupView, key: g.key, label: g.label })
+                }
+                style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.border }]}
+              >
+                <View style={[styles.iconBox, { backgroundColor: colors.surfaceElevated }]}>
+                  <Text style={{ fontSize: 22 }}>
+                    {audioView === 'artists' ? '👤' : audioView === 'albums' ? '💿' : '🏷️'}
+                  </Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text numberOfLines={1} style={{ color: colors.textPrimary, fontWeight: '700', fontSize: 15 }}>
+                    {g.label}
+                  </Text>
+                  <Text numberOfLines={1} style={{ color: colors.textSecondary, fontSize: 12, marginTop: 2 }}>
+                    {[g.sub, `${g.count} ${t.mediaViewTracks}`].filter(Boolean).join('  ·  ')}
+                  </Text>
+                </View>
+                <Text style={{ color: colors.textSecondary, fontSize: 20 }}>›</Text>
+              </TouchableOpacity>
+            )}
+          />
+        ) : (
+          <FlatList
+            data={visible}
+            keyExtractor={(i) => i.id}
+            renderItem={renderItem}
+            refreshing={loading}
+            onRefresh={load}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 90, gap: 8 }}
+            ListEmptyComponent={
+              <Text style={{ color: colors.textSecondary, textAlign: 'center', marginTop: 40 }}>
+                {t.mediaEmpty}
+              </Text>
+            }
+          />
+        )
       )}
 
       <QueueSheet
@@ -358,6 +504,7 @@ const styles = StyleSheet.create({
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
   actions: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 8 },
+  groupBack: { paddingHorizontal: 16, paddingBottom: 8 },
   actionBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14, borderWidth: 1 },
   studioBtn: {
     marginHorizontal: 16,

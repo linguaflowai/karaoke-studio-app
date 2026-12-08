@@ -19,6 +19,7 @@ import {
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import { useVideoPlayer, VideoView } from 'expo-video';
+import { registerPlayer, stopAllPlayers } from '../playback/playerRegistry';
 import * as Sharing from 'expo-sharing';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import Slider from '@react-native-community/slider';
@@ -109,6 +110,17 @@ const ProjectVideoStage: React.FC<{
       player.currentTime = seekMs / 1000;
     }
   }, [player, seekMs]);
+
+  // Beim Entfernen der Ansicht (Verlassen, Vollbild-Wechsel) das Video sicher anhalten
+  useEffect(() => {
+    return () => {
+      try {
+        player.pause();
+      } catch {
+        // Player bereits freigegeben
+      }
+    };
+  }, [player]);
 
   return (
     <View
@@ -211,22 +223,71 @@ export const PlayerScreen: React.FC = () => {
   const instrumentalPlayerRef = useRef<AudioPlayer | null>(null);
   const vocalPlayerRef = useRef<AudioPlayer | null>(null);
 
-  const unloadAudioTracks = () => {
-    if (instrumentalPlayerRef.current) {
-      instrumentalPlayerRef.current.remove();
-      instrumentalPlayerRef.current = null;
+  const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const ownerId = useRef(`karaoke-${Math.random().toString(36).slice(2)}`).current;
+
+  const releasePlayer = (ref: { current: AudioPlayer | null }) => {
+    const p = ref.current;
+    ref.current = null;
+    if (!p) return;
+    try {
+      p.pause();
+    } catch {
+      // ignorieren
     }
-    if (vocalPlayerRef.current) {
-      vocalPlayerRef.current.remove();
-      vocalPlayerRef.current = null;
+    try {
+      void Promise.resolve(p.seekTo(0)).catch(() => {});
+    } catch {
+      // ignorieren
+    }
+    try {
+      p.remove();
+    } catch {
+      // ignorieren
     }
   };
+
+  const unloadAudioTracks = () => {
+    releasePlayer(instrumentalPlayerRef);
+    releasePlayer(vocalPlayerRef);
+  };
+
+  /** Sofortiger Stopp: Timer beenden, beide Spuren anhalten, auf 0 setzen und freigeben. */
+  const stopAndRelease = () => {
+    if (pollTimerRef.current) {
+      clearInterval(pollTimerRef.current);
+      pollTimerRef.current = null;
+    }
+    isPlayingRef.current = false;
+    unloadAudioTracks();
+    setIsPlaying(false);
+    setPositionMs(0);
+    setVideoSeekTriggerMs(Math.random() * 0.5);
+  };
+
+  // Beim Verlassen (Zurueck, Wischgeste, replace) und beim Entfernen des Screens sofort stoppen;
+  // ausserdem von anderen Playern aus stoppbar
+  useEffect(() => {
+    const unregister = registerPlayer(ownerId, stopAndRelease);
+    const unsub = navigation.addListener('beforeRemove', () => {
+      stopAndRelease();
+    });
+    return () => {
+      unsub();
+      unregister();
+      stopAndRelease();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navigation]);
     useFocusEffect(
     useCallback(() => {
       let mounted = true;
-      let pollTimer: ReturnType<typeof setInterval> | null = null;
 
       const init = async () => {
+        // Schutz gegen Doppel-Wiedergabe: alles andere und eigene Altlasten zuerst stoppen und freigeben
+        stopAllPlayers(ownerId);
+        stopAndRelease();
+
         const loaded = await getProjectById(projectId);
         if (!loaded || !mounted) return;
         setProject(loaded);
@@ -236,7 +297,9 @@ export const PlayerScreen: React.FC = () => {
           playsInSilentMode: true,
           shouldPlayInBackground: false,
         });
+        if (!mounted) return;
 
+        stopAllPlayers(ownerId);
         unloadAudioTracks();
 
         const instPlayer = createAudioPlayer({ uri: loaded.tracks.instrumentalUri });
@@ -247,7 +310,22 @@ export const PlayerScreen: React.FC = () => {
         vocPlayer.volume = loaded.mixer.vocalAssistVolume;
         vocPlayer.setPlaybackRate(loaded.mixer.playbackRate);
 
-        if (mounted) {
+        if (!mounted) {
+          // Screen wurde waehrenddessen verlassen: neu erzeugte Player sofort freigeben
+          try {
+            instPlayer.remove();
+          } catch {
+            // ignorieren
+          }
+          try {
+            vocPlayer.remove();
+          } catch {
+            // ignorieren
+          }
+          return;
+        }
+
+        {
           instrumentalPlayerRef.current = instPlayer;
           vocalPlayerRef.current = vocPlayer;
           if (route.params.autoPlay) {
@@ -256,7 +334,8 @@ export const PlayerScreen: React.FC = () => {
             setIsPlaying(true);
           }
 
-          pollTimer = setInterval(() => {
+          if (pollTimerRef.current) clearInterval(pollTimerRef.current);
+          pollTimerRef.current = setInterval(() => {
             if (!instrumentalPlayerRef.current) return;
             const curMs = Math.round(instrumentalPlayerRef.current.currentTime * 1000);
             const durMs = Math.round(instrumentalPlayerRef.current.duration * 1000);
@@ -285,8 +364,7 @@ export const PlayerScreen: React.FC = () => {
 
       return () => {
         mounted = false;
-        if (pollTimer) clearInterval(pollTimer);
-        unloadAudioTracks();
+        stopAndRelease();
       };
     }, [projectId])
   );

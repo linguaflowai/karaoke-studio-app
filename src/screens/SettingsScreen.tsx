@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
   Linking,
@@ -11,6 +11,10 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { loadFolderSelection } from '../services/media/mediaFolders';
+import { RootStackParamList } from '../../App';
 import {
   deleteGeminiApiKey,
   loadAllApiKeys,
@@ -27,6 +31,14 @@ import { ThemeEditorModal } from '../components/ThemeEditorModal';
 export const SettingsScreen: React.FC = () => {
   const { colors, preference: themePref, setPreference: setThemePref } = useTheme();
   const { t, preference: langPref, setPreference: setLangPref } = useI18n();
+
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const [folderCount, setFolderCount] = useState<number | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      loadFolderSelection().then((sel) => setFolderCount(sel === null ? null : sel.length));
+    }, [])
+  );
 
   const [geminiInput, setGeminiInput] = useState('');
   const [testingGemini, setTestingGemini] = useState(false);
@@ -76,6 +88,21 @@ export const SettingsScreen: React.FC = () => {
     return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
+        {/* Medienbibliothek */}
+        <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>
+          📁 {t.mediaFoldersSection}
+        </Text>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('MediaFolders')}
+          style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        >
+          <Text style={[styles.label, { color: colors.textPrimary }]}>{t.mediaFoldersTitle}</Text>
+          <Text style={{ color: colors.textSecondary, fontSize: 13 }}>{t.mediaFoldersDesc}</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>
+            {folderCount === null ? t.mediaFoldersAll : `${folderCount} ${t.mediaFoldersSelected}`}
+          </Text>
+        </TouchableOpacity>
+
         {/* BYOK API-Keys */}
         <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>
           🔑 {t.apiKeysSection}

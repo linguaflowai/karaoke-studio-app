@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   BackHandler,
@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import * as ScreenOrientation from 'expo-screen-orientation';
@@ -22,6 +22,7 @@ import { StudioButton } from '../components/StudioButton';
 import { QueueSheet } from '../components/QueueSheet';
 import { usePlaybackQueue } from '../playback/PlaybackQueue';
 import { openQueueItem } from '../playback/openQueueItem';
+import { registerPlayer, stopAllPlayers } from '../playback/playerRegistry';
 import { TransportIcon } from '../components/TransportIcon';
 import { RootStackParamList } from '../../App';
 
@@ -56,10 +57,54 @@ export const MediaPlayerScreen: React.FC = () => {
   const [queueOpen, setQueueOpen] = useState(false);
   const { width, height } = useWindowDimensions();
 
+  const ownerId = useRef(`media-${Math.random().toString(36).slice(2)}`).current;
   const player = useVideoPlayer(params.uri, (p) => {
     p.loop = false;
-    p.play();
   });
+
+  // Start: zuerst alle anderen Player stoppen, dann diesen starten (keine Doppel-Wiedergabe)
+  useEffect(() => {
+    stopAllPlayers(ownerId);
+    try {
+      player.play();
+    } catch {
+      // ignorieren
+    }
+  }, [player, ownerId]);
+
+  // Sofortiger Stopp beim Verlassen (Zurueck, replace) und beim Entfernen; von anderen Playern stoppbar
+  useEffect(() => {
+    const stop = () => {
+      try {
+        player.pause();
+        player.currentTime = 0;
+      } catch {
+        // Player bereits freigegeben
+      }
+      setPlaying(false);
+      setPositionSec(0);
+    };
+    const unregister = registerPlayer(ownerId, stop);
+    const unsub = navigation.addListener('beforeRemove', stop);
+    return () => {
+      unsub();
+      unregister();
+      stop();
+    };
+  }, [navigation, player, ownerId]);
+
+  // Beim Wegwechseln auf einen anderen Screen (z. B. Studio-Einrichtung) anhalten
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        try {
+          player.pause();
+        } catch {
+          // ignorieren
+        }
+      };
+    }, [player])
+  );
 
   useEffect(() => {
     navigation.setOptions({ title: params.title });
