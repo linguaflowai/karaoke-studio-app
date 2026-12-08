@@ -78,6 +78,8 @@ const main = async (file) => {
   for (const m of fs.readFileSync(file, 'utf8').matchAll(COORD)) {
     const [, g, a, v] = m;
     if (g === 'host.exp.exponent' || g.startsWith('expo.modules') || g === 'project') continue;
+    // Dateiangaben aus Gradle-Meldungen (z. B. Datei.kt:9:24) sind keine Pakete
+    if (/\.(kt|kts|java|gradle|xml|json)$/i.test(g) || !/^[A-Za-z]/.test(a)) continue;
     const key = `${g}:${a}`;
     const prev = found.get(key);
     if (!prev || v.localeCompare(prev, undefined, { numeric: true }) > 0) found.set(key, v);
