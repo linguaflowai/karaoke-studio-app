@@ -68,18 +68,20 @@ jobs:
       - name: Expo Prebuild (Android)
         run: npx expo prebuild --platform android --clean
 
+      - name: Native Lizenzen erfassen (Gradle-Abhaengigkeiten)
+        continue-on-error: true
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --no-daemon > ../android-deps.txt 2>/dev/null
+          cd ..
+          node scripts/generate-native-licenses.mjs android-deps.txt
+
       - name: Build Android APK via Gradle
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
-
-      - name: Native Abhaengigkeiten auflisten (nur zur Kontrolle der Lizenzliste)
-        continue-on-error: true
-        working-directory: android
-        run: |
-          ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --no-daemon 2>/dev/null \
-            | grep -oE '[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[0-9][A-Za-z0-9_.+-]*' | sort -u
 
       - name: Sign Release APK with fixed project debug keystore
         run: |
