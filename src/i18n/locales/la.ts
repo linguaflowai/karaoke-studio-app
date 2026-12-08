@@ -41,6 +41,7 @@ export const la: Partial<TranslationStrings> = {
   mediaFoldersSelected: "electa",
   mediaFoldersFiles: "fasciculi",
   mediaFoldersEmpty: "Nulla instrumenta inventa. Quaeso permitte accessum ad sonum et visificum.",
+  mediaFoldersNoInfo: "Nulla indicia de fasciculis praesto sunt. Applicatio fortasse sine KaraokeExportModule.kt hodierna aedificata est. Quaeso fasciculum renova et APK denuo aedifica.",
   mediaSortDate: "Recentissima",
   mediaSortName: "Nomen",
   mediaPlayerTitle: "Reproductio",

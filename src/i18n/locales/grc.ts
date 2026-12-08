@@ -41,6 +41,7 @@ export const grc: Partial<TranslationStrings> = {
   mediaFoldersSelected: "ἐπιλεγμένα",
   mediaFoldersFiles: "ἀρχεῖα",
   mediaFoldersEmpty: "Οὐδὲν πολυμέσον εὑρέθη. Παρακαλῶ ἐπίτρεψον τὴν πρόσβασιν εἰς ἦχον καὶ εἰκόνα.",
+  mediaFoldersNoInfo: "Οὐδεμία πληροφορία φακέλου διαθέσιμη ἐστὶ διὰ τὰ ἀρχεῖα. Ἡ δὲ ἐφαρμογὴ εἰκάζεται ὅτι ἄνευ τοῦ νῦν KaraokeExportModule.kt κατεσκευάσθη. Παρακαλοῦμεν τὸ ἀρχεῖον ἀνανεῶσαι καὶ τὸ APK ἀνασκευάσαι.",
   mediaSortDate: "Νεώτατα",
   mediaSortName: "Ὄνομα",
   mediaPlayerTitle: "Ἀναπαραγωγή",

@@ -41,6 +41,7 @@ export const gn: Partial<TranslationStrings> = {
   mediaFoldersSelected: "ojeiporavopyre",
   mediaFoldersFiles: "kuatiakuéra",
   mediaFoldersEmpty: "Noñeñanduíri media. Emoĩkena derécho eike hag̃ua audio ha video-pe.",
+  mediaFoldersNoInfo: "Ndaipóri marandu umi mokõime g̃uarã. Pe app ojejapo va'ekue KaraokeExportModule.kt pyahu ỹre. Emoĩ porãve pe aporeko ha eity jevy pe APK.",
   mediaSortDate: "Pyahuvéva",
   mediaSortName: "Téra",
   mediaPlayerTitle: "Jehecha",

@@ -41,6 +41,7 @@ export const nv: Partial<TranslationStrings> = {
   mediaFoldersSelected: "yíníłtłʼiz",
   mediaFoldersFiles: "files",
   mediaFoldersEmpty: "Media ádin. Tʼáá shǫdí audio dóó video bee naalnishígíí biiʼ yíníłtłʼiz.",
+  mediaFoldersNoInfo: "File yee folder baa hane'ígíí doo hólǫ́ǫ da. KaraokeExportModule.kt doo hólǫ́ǫ da biniinaa ádzaa. T'áá shǫǫdí file yee áłah ádíílííł dóó APK bee áłah ádíílííł.",
   mediaSortDate: "Akéémáádę́ę́’ígíí",
   mediaSortName: "Atah yee yáłti’í",
   mediaPlayerTitle: "Ch’íníl’íní",

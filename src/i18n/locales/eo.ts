@@ -41,6 +41,7 @@ export const eo: Partial<TranslationStrings> = {
   mediaFoldersSelected: "elektitaj",
   mediaFoldersFiles: "dosieroj",
   mediaFoldersEmpty: "Neniu plurmedia enhavo trovita. Bonvolu permesi aliron al aŭdio kaj video.",
+  mediaFoldersNoInfo: "Neniu informo pri dosierujoj disponeblas por la dosieroj. La programo verŝajne estis konstruita sen la nuna KaraokeExportModule.kt. Bonvolu ĝisdatigi la dosieron kaj rekrei la APK.",
   mediaSortDate: "Plej novaj",
   mediaSortName: "Nomo",
   mediaPlayerTitle: "Reproduktado",

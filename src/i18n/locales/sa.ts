@@ -41,6 +41,7 @@ export const sa: Partial<TranslationStrings> = {
   mediaFoldersSelected: "चितानि",
   mediaFoldersFiles: "सञ्चिकाः",
   mediaFoldersEmpty: "किमपि माध्यमं न प्राप्तम्। कृपया ध्वनि-चलच्चित्रयोः अनुमतिं यच्छतु।",
+  mediaFoldersNoInfo: "सञ्चिकानां कृते कापि सञ्चिकासूचना (folder information) उपलभ्या नास्ति। अनुप्रयोगाः प्रायः वर्तमान-KaraokeExportModule.kt विना निर्मिताः सन्ति। कृपया सञ्चिकाम् अद्यतनीकृत्य APK पुनः रचयन्तु।",
   mediaSortDate: "नूतनतमम्",
   mediaSortName: "नाम",
   mediaPlayerTitle: "प्रसारणम्",
