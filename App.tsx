@@ -15,6 +15,7 @@ import { StudioSetupScreen } from './src/screens/StudioSetupScreen';
 import { PlayerScreen } from './src/screens/PlayerScreen';
 import { LyricsEditorScreen } from './src/screens/LyricsEditorScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
+import { MediaFoldersScreen } from './src/screens/MediaFoldersScreen';
 
 export type RootStackParamList = {
   MediaBrowser: undefined;
@@ -24,6 +25,7 @@ export type RootStackParamList = {
   Player: { projectId: string; autoPlay?: boolean };
   LyricsEditor: { projectId: string };
   Settings: undefined;
+  MediaFolders: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -120,6 +122,11 @@ const AppNavigator: React.FC = () => {
             name="Settings"
             component={SettingsScreen}
             options={{ title: t.settingsTitle }}
+          />
+          <Stack.Screen
+            name="MediaFolders"
+            component={MediaFoldersScreen}
+            options={{ title: t.mediaFoldersTitle }}
           />
         </Stack.Navigator>
       </NavigationContainer>
