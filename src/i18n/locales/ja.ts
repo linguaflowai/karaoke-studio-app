@@ -41,6 +41,7 @@ export const ja: Partial<TranslationStrings> = {
   mediaFoldersSelected: "選択中",
   mediaFoldersFiles: "ファイル",
   mediaFoldersEmpty: "メディアが見つからないよ。音声と動画へのアクセスを許可してね。",
+  mediaFoldersNoInfo: "ファイルのフォルダ情報が取得できません。現在の KaraokeExportModule.kt を含めずにアプリがビルドされた可能性があります。ファイルを更新し、APK を再ビルドしてください。",
   mediaSortDate: "新しい順",
   mediaSortName: "名前順",
   mediaPlayerTitle: "再生",

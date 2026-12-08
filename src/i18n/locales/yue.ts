@@ -41,6 +41,7 @@ export const yue: Partial<TranslationStrings> = {
   mediaFoldersSelected: "已選取",
   mediaFoldersFiles: "個檔案",
   mediaFoldersEmpty: "搵唔到媒體。請允許存取音訊同影片。",
+  mediaFoldersNoInfo: "搵唔到檔案嘅資料夾資訊。可能係建立個 App 嗰陣冇用到現時嘅 KaraokeExportModule.kt。請更新檔案並重新打包 APK。",
   mediaSortDate: "最新",
   mediaSortName: "名稱",
   mediaPlayerTitle: "播放",

@@ -41,6 +41,7 @@ export const zh: Partial<TranslationStrings> = {
   mediaFoldersSelected: "已选择",
   mediaFoldersFiles: "个文件",
   mediaFoldersEmpty: "未找到媒体。请允许访问音频和视频。",
+  mediaFoldersNoInfo: "无法获取这些文件的文件夹信息。应用构建时可能未包含当前的 KaraokeExportModule.kt。请更新该文件并重新构建 APK。",
   mediaSortDate: "最新",
   mediaSortName: "名称",
   mediaPlayerTitle: "播放",
