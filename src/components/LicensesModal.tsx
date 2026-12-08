@@ -3,7 +3,13 @@ import { FlatList, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
 import { useI18n } from '../i18n/I18nContext';
-import { OPEN_SOURCE_LICENSES } from '../legal/openSourceLicenses';
+import {
+  CPP_LICENSES,
+  MAIN_LICENSES,
+  NATIVE_FALLBACK,
+  textForKind,
+} from '../legal/openSourceLicenses';
+import { GENERATED_NATIVE_LICENSES } from '../legal/generatedNativeLicenses';
 import {
   GENERATED_LICENSES,
   GENERATED_LICENSE_TEXTS,
@@ -30,7 +36,23 @@ export const LicensesModal: React.FC<Props> = ({ visible, onClose }) => {
 
   // Hauptkomponenten zuerst, danach alle JavaScript-Pakete aus dem Build, danach alphabetisch
   const rows = useMemo<Row[]>(() => {
-    const main: Row[] = OPEN_SOURCE_LICENSES.map((e) => ({ id: `main-${e.name}`, ...e }));
+    const toRow = (prefix: string) => (e: (typeof MAIN_LICENSES)[number]): Row => ({
+      id: `${prefix}-${e.name}`,
+      ...e,
+    });
+    const main: Row[] = [...MAIN_LICENSES, ...CPP_LICENSES].map(toRow('main'));
+    // Android-Bibliotheken: aus dem Build erfasst, sonst die handgepflegte Liste
+    const native: Row[] =
+      GENERATED_NATIVE_LICENSES.length > 0
+        ? GENERATED_NATIVE_LICENSES.map((g) => ({
+            id: `native-${g.n}`,
+            name: `${g.n} ${g.v}`,
+            license: g.l,
+            copyright: g.c,
+            url: g.u,
+            text: textForKind(g.k, g.c, g.l, g.u),
+          }))
+        : NATIVE_FALLBACK.map(toRow('fallback'));
     const generated: Row[] = GENERATED_LICENSES.map((g, i) => ({
       id: `pkg-${i}-${g.n}`,
       name: g.v ? `${g.n} ${g.v}` : g.n,
@@ -39,7 +61,7 @@ export const LicensesModal: React.FC<Props> = ({ visible, onClose }) => {
       url: g.u,
       text: GENERATED_LICENSE_TEXTS[g.t] ?? '',
     }));
-    return [...main, ...generated];
+    return [...main, ...native, ...generated];
   }, []);
 
   const toggle = (id: string) => setOpen((prev) => ({ ...prev, [id]: !prev[id] }));
