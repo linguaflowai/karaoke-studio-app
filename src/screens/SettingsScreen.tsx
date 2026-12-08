@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { loadFolderSelection } from '../services/media/mediaFolders';
+import { LicensesModal } from '../components/LicensesModal';
 import { RootStackParamList } from '../../App';
 import {
   deleteGeminiApiKey,
@@ -33,6 +34,7 @@ export const SettingsScreen: React.FC = () => {
   const { t, preference: langPref, setPreference: setLangPref } = useI18n();
 
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const [licensesVisible, setLicensesVisible] = useState(false);
   const [folderCount, setFolderCount] = useState<number | null>(null);
   useFocusEffect(
     useCallback(() => {
@@ -310,7 +312,17 @@ export const SettingsScreen: React.FC = () => {
             />
           </View>
         </View>
+
+        {/* Open-Source-Lizenzen (ganz unten) */}
+        <TouchableOpacity
+          onPress={() => setLicensesVisible(true)}
+          style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        >
+          <Text style={[styles.label, { color: colors.textPrimary }]}>{t.openSourceLicenses}</Text>
+        </TouchableOpacity>
       </ScrollView>
+
+      <LicensesModal visible={licensesVisible} onClose={() => setLicensesVisible(false)} />
 
       <ThemeEditorModal
         visible={themeEditorVisible}
