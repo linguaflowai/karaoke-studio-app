@@ -13,6 +13,10 @@ export interface MediaItem {
   size: number;
   added: number;
   artist: string;
+  album: string;
+  genre: string;
+  /** Ordner relativ zum Speicher, z. B. "Music/Rock/" */
+  folder: string;
 }
 
 const stripExtension = (fileName: string): string => {
@@ -64,8 +68,17 @@ export const listDeviceMedia = async (): Promise<MediaItem[]> => {
     size: number;
     added: number;
     artist: string;
+    album?: string;
+    genre?: string;
+    folder?: string;
   }[];
-  return parsed.map((p) => ({ ...p, title: stripExtension(p.name) }));
+  return parsed.map((p) => ({
+    ...p,
+    album: p.album ?? '',
+    genre: p.genre ?? '',
+    folder: p.folder ?? '',
+    title: stripExtension(p.name),
+  }));
 };
 
 /** Datei ueber den System-Dialog waehlen (z. B. von SD-Karte), ohne zu kopieren. */
@@ -88,5 +101,8 @@ export const pickMediaFile = async (): Promise<MediaItem | null> => {
     size: asset.size ?? 0,
     added: Math.floor(Date.now() / 1000),
     artist: '',
+    album: '',
+    genre: '',
+    folder: '',
   };
 };
