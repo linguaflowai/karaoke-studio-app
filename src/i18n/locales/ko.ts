@@ -41,6 +41,8 @@ export const ko: Partial<TranslationStrings> = {
   mediaFoldersSelected: "선택됨",
   mediaFoldersFiles: "파일",
   mediaFoldersEmpty: "미디어를 찾을 수 없습니다. 오디오 및 비디오 액세스 권한을 허용해 주세요.",
+  openSourceLicenses: "오픈소스 라이선스",
+  close: "닫기",
   mediaFoldersNoInfo: "파일에 대한 폴더 정보를 사용할 수 없습니다. 현재 KaraokeExportModule.kt 파일이 포함되지 않은 상태로 앱이 빌드된 것 같습니다. 해당 파일을 업데이트한 후 APK를 다시 빌드해 주세요.",
   mediaSortDate: "최신순",
   mediaSortName: "이름순",

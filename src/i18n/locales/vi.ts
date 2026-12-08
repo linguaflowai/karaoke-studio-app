@@ -41,6 +41,8 @@ export const vi: Partial<TranslationStrings> = {
   mediaFoldersSelected: "đã chọn",
   mediaFoldersFiles: "tệp",
   mediaFoldersEmpty: "Không tìm thấy phương tiện. Vui lòng cho phép truy cập vào âm thanh và video.",
+  openSourceLicenses: "Giấy phép mã nguồn mở",
+  close: "Đóng",
   mediaFoldersNoInfo: "Không có thông tin thư mục cho các tệp này. Có thể ứng dụng đã được xây dựng mà thiếu tệp KaraokeExportModule.kt hiện tại. Vui lòng cập nhật tệp và build lại APK.",
   mediaSortDate: "Mới nhất",
   mediaSortName: "Tên",
