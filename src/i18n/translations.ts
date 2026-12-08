@@ -43,6 +43,20 @@ export interface TranslationStrings {
   mediaGrant: string;
   mediaOpenStudio: string;
   mediaPickFile: string;
+  mediaViewArtists: string;
+  mediaViewAlbums: string;
+  mediaViewGenres: string;
+  mediaViewTracks: string;
+  mediaUnknown: string;
+  mediaFoldersTitle: string;
+  mediaFoldersSection: string;
+  mediaFoldersDesc: string;
+  mediaFoldersHint: string;
+  mediaFoldersAll: string;
+  mediaFoldersNone: string;
+  mediaFoldersSelected: string;
+  mediaFoldersFiles: string;
+  mediaFoldersEmpty: string;
   mediaSortDate: string;
   mediaSortName: string;
   mediaPlayerTitle: string;
@@ -138,6 +152,20 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     mediaGrant: 'Zugriff erlauben',
     mediaOpenStudio: 'Karaoke Studio',
     mediaPickFile: 'Datei öffnen',
+    mediaViewArtists: 'Künstler',
+    mediaViewAlbums: 'Alben',
+    mediaViewGenres: 'Genres',
+    mediaViewTracks: 'Titel',
+    mediaUnknown: 'Unbekannt',
+    mediaFoldersTitle: 'Medienordner',
+    mediaFoldersSection: 'Medienbibliothek',
+    mediaFoldersDesc: 'Wähle, welche Ordner nach Medien durchsucht werden.',
+    mediaFoldersHint: 'Nur Medien aus den markierten Ordnern erscheinen in der Medienübersicht. Ein Tipp auf einen Ordner schaltet auch seine Unterordner um.',
+    mediaFoldersAll: 'Alle',
+    mediaFoldersNone: 'Keine',
+    mediaFoldersSelected: 'ausgewählt',
+    mediaFoldersFiles: 'Dateien',
+    mediaFoldersEmpty: 'Keine Medien gefunden. Bitte den Zugriff auf Audio und Video erlauben.',
     mediaSortDate: 'Neueste',
     mediaSortName: 'Name',
     mediaPlayerTitle: 'Wiedergabe',
@@ -244,6 +272,20 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     mediaGrant: 'Allow access',
     mediaOpenStudio: 'Karaoke Studio',
     mediaPickFile: 'Open file',
+    mediaViewArtists: 'Artists',
+    mediaViewAlbums: 'Albums',
+    mediaViewGenres: 'Genres',
+    mediaViewTracks: 'Tracks',
+    mediaUnknown: 'Unknown',
+    mediaFoldersTitle: 'Media folders',
+    mediaFoldersSection: 'Media library',
+    mediaFoldersDesc: 'Choose which folders are scanned for media.',
+    mediaFoldersHint: 'Only media from the checked folders appear in the media overview. Tapping a folder also toggles its subfolders.',
+    mediaFoldersAll: 'All',
+    mediaFoldersNone: 'None',
+    mediaFoldersSelected: 'selected',
+    mediaFoldersFiles: 'files',
+    mediaFoldersEmpty: 'No media found. Please allow access to audio and video.',
     mediaSortDate: 'Newest',
     mediaSortName: 'Name',
     mediaPlayerTitle: 'Playback',
