@@ -41,6 +41,7 @@ export const ro: Partial<TranslationStrings> = {
   mediaFoldersSelected: "selectate",
   mediaFoldersFiles: "fișiere",
   mediaFoldersEmpty: "Nu s-au găsit fișiere media. Te rugăm să permiți accesul la fișierele audio și video.",
+  mediaFoldersNoInfo: "Nu sunt disponibile informații despre dosar pentru aceste fișiere. Aplicația a fost probabil creată fără modulul curent KaraokeExportModule.kt. Te rugăm să actualizezi fișierul și să reconstruiești APK-ul.",
   mediaSortDate: "Cele mai noi",
   mediaSortName: "Nume",
   mediaPlayerTitle: "Redare",

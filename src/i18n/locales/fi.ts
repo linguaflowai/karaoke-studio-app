@@ -41,6 +41,7 @@ export const fi: Partial<TranslationStrings> = {
   mediaFoldersSelected: "valittu",
   mediaFoldersFiles: "tiedostoa",
   mediaFoldersEmpty: "Mediaa ei löytynyt. Salli pääsy ääni- ja videotiedostoihin.",
+  mediaFoldersNoInfo: "Tiedostoille ei ole saatavilla kansiotietoja. Sovellus on luultavasti koottu ilman nykyistä KaraokeExportModule.kt-tiedostoa. Päivitä tiedosto ja rakenna APK uudelleen.",
   mediaSortDate: "Uusin",
   mediaSortName: "Nimi",
   mediaPlayerTitle: "Toisto",

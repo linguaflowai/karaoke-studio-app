@@ -41,6 +41,7 @@ export const cs: Partial<TranslationStrings> = {
   mediaFoldersSelected: "vybráno",
   mediaFoldersFiles: "souborů",
   mediaFoldersEmpty: "Žádná média nebyla nalezena. Povolte prosím přístup k audiu a videu.",
+  mediaFoldersNoInfo: "Pro tyto soubory nejsou k dispozici žádné informace o složce. Aplikace byla pravděpodobně sestavena bez aktuálního modulu KaraokeExportModule.kt. Aktualizujte prosím tento soubor a sestavte APK znovu.",
   mediaSortDate: "Nejnovější",
   mediaSortName: "Název",
   mediaPlayerTitle: "Přehrávání",

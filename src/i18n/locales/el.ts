@@ -41,6 +41,7 @@ export const el: Partial<TranslationStrings> = {
   mediaFoldersSelected: "επιλεγμένα",
   mediaFoldersFiles: "αρχεία",
   mediaFoldersEmpty: "Δεν βρέθηκαν πολυμέσα. Παρακαλούμε επιτρέψτε την πρόσβαση σε ήχο και βίντεο.",
+  mediaFoldersNoInfo: "Δεν υπάρχουν διαθέσιμες πληροφορίες φακέλου για τα αρχεία. Η εφαρμογή πιθανώς δημιουργήθηκε χωρίς το τρέχον KaraokeExportModule.kt. Παρακαλούμε ενημερώστε το αρχείο και κάντε εκ νέου build το APK.",
   mediaSortDate: "Νεότερα",
   mediaSortName: "Όνομα",
   mediaPlayerTitle: "Αναπαραγωγή",

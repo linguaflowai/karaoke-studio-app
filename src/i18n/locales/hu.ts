@@ -41,6 +41,7 @@ export const hu: Partial<TranslationStrings> = {
   mediaFoldersSelected: "kiválasztva",
   mediaFoldersFiles: "fájl",
   mediaFoldersEmpty: "Nem található média. Kérjük, engedélyezd a hozzáférést a hang- és videófájlokhoz.",
+  mediaFoldersNoInfo: "Nem érhető el mappainformáció a fájlokhoz. Az alkalmazás valószínűleg a jelenlegi KaraokeExportModule.kt nélkül lett összeállítva. Kérjük, frissítsd a fájlt, és fordítsd újra az APK-t.",
   mediaSortDate: "Legújabb",
   mediaSortName: "Név",
   mediaPlayerTitle: "Lejátszás",

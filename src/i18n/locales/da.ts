@@ -41,6 +41,7 @@ export const da: Partial<TranslationStrings> = {
   mediaFoldersSelected: "valgte",
   mediaFoldersFiles: "filer",
   mediaFoldersEmpty: "Ingen medier fundet. Giv venligst adgang til lyd og video.",
+  mediaFoldersNoInfo: "Der er ingen mappeinformation tilgængelig for filerne. Appen blev sandsynligvis bygget uden den aktuelle KaraokeExportModule.kt. Opdater venligst filen og genopbyg APK'en.",
   mediaSortDate: "Nyeste",
   mediaSortName: "Navn",
   mediaPlayerTitle: "Afspilning",

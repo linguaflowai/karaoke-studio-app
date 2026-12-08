@@ -41,6 +41,7 @@ export const hr: Partial<TranslationStrings> = {
   mediaFoldersSelected: "odabrano",
   mediaFoldersFiles: "datoteka",
   mediaFoldersEmpty: "Nema pronađenih medijskih sadržaja. Molimo omogućite pristup audio i videozapisima.",
+  mediaFoldersNoInfo: "Nema dostupnih informacija o mapi za datoteke. Aplikacija je vjerojatno izrađena bez trenutnog modula KaraokeExportModule.kt. Ažurirajte datoteku i ponovno izradite APK.",
   mediaSortDate: "Najnovije",
   mediaSortName: "Naziv",
   mediaPlayerTitle: "Reprodukcija",
