@@ -16,6 +16,10 @@ import { PlayerScreen } from './src/screens/PlayerScreen';
 import { LyricsEditorScreen } from './src/screens/LyricsEditorScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { MediaFoldersScreen } from './src/screens/MediaFoldersScreen';
+import { HelpScreen } from './src/screens/HelpScreen';
+import { ProProvider } from './src/pro/ProContext';
+import { UpgradeModal } from './src/components/UpgradeModal';
+import { WelcomeModal } from './src/components/WelcomeModal';
 
 export type RootStackParamList = {
   MediaBrowser: undefined;
@@ -26,6 +30,7 @@ export type RootStackParamList = {
   LyricsEditor: { projectId: string };
   Settings: undefined;
   MediaFolders: undefined;
+  Help: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -128,8 +133,15 @@ const AppNavigator: React.FC = () => {
             component={MediaFoldersScreen}
             options={{ title: t.mediaFoldersTitle }}
           />
+          <Stack.Screen
+            name="Help"
+            component={HelpScreen}
+            options={{ title: t.helpTitle }}
+          />
         </Stack.Navigator>
       </NavigationContainer>
+      <UpgradeModal />
+      <WelcomeModal />
     </>
   );
 };
@@ -140,9 +152,11 @@ export default function App() {
       <SafeAreaProvider>
         <I18nProvider>
           <ThemeProvider>
-            <PlaybackQueueProvider>
-              <AppNavigator />
-            </PlaybackQueueProvider>
+            <ProProvider>
+              <PlaybackQueueProvider>
+                <AppNavigator />
+              </PlaybackQueueProvider>
+            </ProProvider>
           </ThemeProvider>
         </I18nProvider>
       </SafeAreaProvider>
