@@ -178,13 +178,15 @@ export const MediaBrowserScreen: React.FC = () => {
     return list;
   }, [scoped, query, section, sort]);
 
-  const showGroups = section === 'audio' && audioView !== 'tracks' && !group;
+  const groupView: GroupView | null =
+    section === 'audio' && audioView !== 'tracks' ? audioView : null;
+  const showGroups = groupView !== null && !group;
 
   const groups = useMemo<Group[]>(() => {
-    if (!showGroups || audioView === 'tracks') return [];
+    if (!showGroups || groupView === null) return [];
     const map = new Map<string, { count: number; artist: string }>();
     for (const i of sectionItems) {
-      const key = groupKeyOf(i, audioView);
+      const key = groupKeyOf(i, groupView);
       const entry = map.get(key) ?? { count: 0, artist: i.artist };
       entry.count += 1;
       map.set(key, entry);
@@ -194,7 +196,7 @@ export const MediaBrowserScreen: React.FC = () => {
         key,
         label: key === '' ? t.mediaUnknown : key,
         count: v.count,
-        sub: audioView === 'albums' ? v.artist : '',
+        sub: groupView === 'albums' ? v.artist : '',
       }))
       .sort((a, b) => {
         // "Unbekannt" ans Ende
@@ -202,7 +204,7 @@ export const MediaBrowserScreen: React.FC = () => {
         if (b.key === '' && a.key !== '') return -1;
         return a.label.localeCompare(b.label);
       });
-  }, [showGroups, audioView, sectionItems, t.mediaUnknown]);
+  }, [showGroups, groupView, sectionItems, t.mediaUnknown]);
 
   // Titel, die gerade angezeigt bzw. bei "Alle abspielen" verwendet werden
   const visible = useMemo(
