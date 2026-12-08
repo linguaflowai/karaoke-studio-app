@@ -41,6 +41,7 @@ export const mn: Partial<TranslationStrings> = {
   mediaFoldersSelected: "сонгосон",
   mediaFoldersFiles: "файл",
   mediaFoldersEmpty: "Медиа олдсонгүй. Аудио болон видео файл руу хандах зөвшөөрөл олгоно уу.",
+  mediaFoldersNoInfo: "Файлуудын хавтасны мэдээлэл олдсонгүй. Уг апп нь одоогийн KaraokeExportModule.kt файлгүйгээр бүтээгдсэн бололтой. Уг файлыг шинэчилж, APK-гээ дахин үүсгэнэ үү.",
   mediaSortDate: "Хамгийн сүүлийн",
   mediaSortName: "Нэр",
   mediaPlayerTitle: "Тоглуулах",

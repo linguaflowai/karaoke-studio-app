@@ -41,6 +41,7 @@ export const ka: Partial<TranslationStrings> = {
   mediaFoldersSelected: "მონიშნულია",
   mediaFoldersFiles: "ფაილი",
   mediaFoldersEmpty: "მედია ვერ მოიძებნა. გთხოვთ, დართოთ აუდიო და ვიდეო ფაილებზე წვდომის უფლება.",
+  mediaFoldersNoInfo: "ფაილების შესახებ ინფორმაცია მიუწვდომელია. აპი, სავარაუდოდ, აიგო მიმდინარე KaraokeExportModule.kt-ის გარეშე. გთხოვთ, განაახლოთ ფაილი და თავიდან ააგოთ APK.",
   mediaSortDate: "უახლესი",
   mediaSortName: "სახელი",
   mediaPlayerTitle: "დაკვრა",

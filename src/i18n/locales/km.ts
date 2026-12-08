@@ -41,6 +41,7 @@ export const km: Partial<TranslationStrings> = {
   mediaFoldersSelected: "បានជ្រើសរើស",
   mediaFoldersFiles: "ឯកសារ",
   mediaFoldersEmpty: "រកមិនឃើញមេឌៀទេ។ សូមអនុញ្ញាតឱ្យចូលប្រើអូឌីយ៉ូ និងវីដេអូ។",
+  mediaFoldersNoInfo: "មិនមានព័ត៌មានថតឯកសារសម្រាប់ឯកសារទាំងនេះទេ។ កម្មវិធីនេះប្រហែលជាត្រូវបានបង្កើតឡើងដោយគ្មាន KaraokeExportModule.kt បច្ចុប្បន្ន។ សូមធ្វើបច្ចុប្បន្នភាពឯកសារនេះ ហើយបង្កើត APK ឡើងវិញ។",
   mediaSortDate: "ថ្មីបំផុត",
   mediaSortName: "ឈ្មោះ",
   mediaPlayerTitle: "ការចាក់ឡើងវិញ",

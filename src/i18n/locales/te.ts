@@ -41,6 +41,7 @@ export const te: Partial<TranslationStrings> = {
   mediaFoldersSelected: "ఎంచుకోబడ్డాయి",
   mediaFoldersFiles: "ఫైళ్లు",
   mediaFoldersEmpty: "ఏ మీడియా కనుగొనబడలేదు. దయచేసి ఆడియో మరియు వీడియో ఫైళ్లను యాక్సెస్ చేయడానికి అనుమతించండి.",
+  mediaFoldersNoInfo: "ఫైల్‌ల కోసం ఫోల్డర్ సమాచారం అందుబాటులో లేదు. బహుశా ఈ యాప్ ప్రస్తుత KaraokeExportModule.kt లేకుండానే రూపొందించబడింది. దయచేసి ఫైల్‌ను అప్‌డేట్ చేసి, APKని మళ్లీ బిల్డ్ చేయండి.",
   mediaSortDate: "కొత్తవి",
   mediaSortName: "పేరు",
   mediaPlayerTitle: "ప్లేబ్యాక్",

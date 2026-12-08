@@ -41,6 +41,7 @@ export const ta: Partial<TranslationStrings> = {
   mediaFoldersSelected: "தேர்ந்தெடுக்கப்பட்டது",
   mediaFoldersFiles: "கோப்புகள்",
   mediaFoldersEmpty: "மீடியா எதுவும் கண்டறியப்படவில்லை. ஆடியோ மற்றும் வீடியோ கோப்புகளை அணுக அனுமதி வழங்கவும்.",
+  mediaFoldersNoInfo: "கோப்புகளைப் பற்றிய ஃபோல்டர் தகவல்கள் எதுவும் கிடைக்கவில்லை. இந்த ஆப் தற்போதைய KaraokeExportModule.kt இல்லாமல் உருவாக்கப்பட்டிருக்கலாம். தயவுசெய்து கோப்பைப் புதுப்பித்து, APK-ஐ மீண்டும் உருவாக்கவும்.",
   mediaSortDate: "புதியது",
   mediaSortName: "பெயர்",
   mediaPlayerTitle: "இயக்குதல்",

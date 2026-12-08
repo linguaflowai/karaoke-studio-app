@@ -41,6 +41,7 @@ export const pa: Partial<TranslationStrings> = {
   mediaFoldersSelected: "ਚੁਣੇ ਗਏ",
   mediaFoldersFiles: "ਫ਼ਾਈਲਾਂ",
   mediaFoldersEmpty: "ਕੋਈ ਮੀਡੀਆ ਨਹੀਂ ਮਿਲਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਆਡੀਓ ਅਤੇ ਵੀਡੀਓ ਤੱਕ ਪਹੁੰਚ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ।",
+  mediaFoldersNoInfo: "ਫਾਈਲਾਂ ਲਈ ਕੋਈ ਫੋਲਡਰ ਜਾਣਕਾਰੀ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਸ਼ਾਇਦ ਐਪ ਮੌਜੂਦਾ KaraokeExportModule.kt ਤੋਂ ਬਿਨਾਂ ਬਣਾਈ ਗਈ ਸੀ। ਕਿਰਪਾ ਕਰਕੇ ਫਾਈਲ ਨੂੰ ਅੱਪਡੇਟ ਕਰੋ ਅਤੇ APK ਨੂੰ ਦੁਬਾਰਾ ਬਿਲਡ ਕਰੋ।",
   mediaSortDate: "ਸਭ ਤੋਂ ਨਵਾਂ",
   mediaSortName: "ਨਾਮ",
   mediaPlayerTitle: "ਪਲੇਬੈਕ",

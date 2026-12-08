@@ -41,6 +41,7 @@ export const lo: Partial<TranslationStrings> = {
   mediaFoldersSelected: "ທີ່ເລືອກ",
   mediaFoldersFiles: "ໄຟລ໌",
   mediaFoldersEmpty: "ບໍ່ພົບມີເດຍ. ກະລຸນາອະນຸຍາດໃຫ້ເຂົ້າເຖິງໄຟລ໌ສຽງ ແລະ ວິດີໂອ.",
+  mediaFoldersNoInfo: "ບໍ່ມີຂໍ້ມູນໂຟນເດີສຳລັບໄຟລ໌ເຫຼົ່ານີ້. ແອັບອາດຈະຖືກສ້າງຂຶ້ນໂດຍບໍ່ມີໄຟລ໌ KaraokeExportModule.kt ລຸ້ນປັດຈຸບັນ. ກະລຸນາອັບເດດໄຟລ໌ດັ່ງກ່າວ ແລະ ສ້າງ APK ໃໝ່.",
   mediaSortDate: "ໃໝ່ສຸດ",
   mediaSortName: "ຊື່",
   mediaPlayerTitle: "ການຫຼິ້ນ",
