@@ -60,6 +60,52 @@ export interface TranslationStrings {
   mediaFoldersNoInfo: string;
   openSourceLicenses: string;
   close: string;
+  proCardTitle: string;
+  proStatusPro: string;
+  proStatusTrial: string;
+  proUpgradeTitle: string;
+  proUpgradeIntro: string;
+  proLimitReached: string;
+  proPointUnlimited: string;
+  proPointKeepFree: string;
+  proPointOnce: string;
+  proPriceLabel: string;
+  proPriceFallback: string;
+  proUnlockBtn: string;
+  proRestoreBtn: string;
+  proLater: string;
+  proThanks: string;
+  proRestored: string;
+  proRestoreNone: string;
+  proStoreUnavailable: string;
+  proPurchaseFailed: string;
+  welcomeTitle: string;
+  welcomeSub: string;
+  welcomeP1Title: string;
+  welcomeP1Text: string;
+  welcomeP2Title: string;
+  welcomeP2Text: string;
+  welcomeP3Title: string;
+  welcomeP3Text: string;
+  welcomeHelpHint: string;
+  welcomeStart: string;
+  helpTitle: string;
+  helpMediaTitle: string;
+  helpMediaText: string;
+  helpQueueTitle: string;
+  helpQueueText: string;
+  helpFoldersTitle: string;
+  helpFoldersText: string;
+  helpKaraokeTitle: string;
+  helpKaraokeText: string;
+  helpPlayerTitle: string;
+  helpPlayerText: string;
+  helpGeminiTitle: string;
+  helpGeminiText: string;
+  helpBackgroundTitle: string;
+  helpBackgroundText: string;
+  helpProTitle: string;
+  helpProText: string;
   mediaSortDate: string;
   mediaSortName: string;
   mediaPlayerTitle: string;
@@ -171,6 +217,52 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     mediaFoldersEmpty: 'Keine Medien gefunden. Bitte den Zugriff auf Audio und Video erlauben.',
     openSourceLicenses: 'Open-Source-Lizenzen',
     close: 'Schließen',
+    proCardTitle: 'Vollversion',
+    proStatusPro: 'Vollversion aktiv. Vielen Dank!',
+    proStatusTrial: 'Testversion: {n} von {max} Importen übrig',
+    proUpgradeTitle: 'Vollversion freischalten',
+    proUpgradeIntro: 'Du nutzt die Testversion. Mit der Vollversion erstellst du beliebig viele Karaoke-Projekte.',
+    proLimitReached: 'Die 10 kostenlosen Karaoke-Importe sind aufgebraucht. Schalte die Vollversion frei, um weitere Projekte zu erstellen.',
+    proPointUnlimited: 'Unbegrenzt neue Karaoke-Projekte',
+    proPointKeepFree: 'Mediathek, Wiedergabelisten und bestehende Projekte bleiben kostenlos',
+    proPointOnce: 'Einmalig bezahlen, kein Abo',
+    proPriceLabel: 'Preis',
+    proPriceFallback: 'Einmalkauf. Der Preis wird im Google-Play-Dialog angezeigt.',
+    proUnlockBtn: 'Vollversion freischalten',
+    proRestoreBtn: 'Käufe wiederherstellen',
+    proLater: 'Später',
+    proThanks: 'Vielen Dank! Die Vollversion ist freigeschaltet.',
+    proRestored: 'Dein Kauf wurde wiederhergestellt. Die Vollversion ist aktiv.',
+    proRestoreNone: 'Es wurde kein Kauf gefunden. Bitte mit dem Google-Konto prüfen, mit dem du gekauft hast.',
+    proStoreUnavailable: 'Google Play ist gerade nicht erreichbar. Bitte später erneut versuchen. In Test-Builds außerhalb des Stores sind Käufe nicht möglich.',
+    proPurchaseFailed: 'Der Kauf konnte nicht abgeschlossen werden.',
+    welcomeTitle: 'Willkommen bei Karaoke Studio',
+    welcomeSub: 'Spiele deine Musik ab und mach daraus Karaoke.',
+    welcomeP1Title: 'Deine Medien',
+    welcomeP1Text: 'Audio und Video von deinem Gerät abspielen, mit Wiedergabelisten und Ordnerauswahl. Immer kostenlos.',
+    welcomeP2Title: 'Karaoke-Projekte',
+    welcomeP2Text: 'Aus jedem Song wird ein Karaoke-Projekt: Gesang trennen, Text per KI erzeugen und mitsingen.',
+    welcomeP3Title: 'Kostenlos testen',
+    welcomeP3Text: 'Die ersten 10 Karaoke-Projekte sind gratis. Danach schaltest du die Vollversion einmalig frei.',
+    welcomeHelpHint: 'Eine kurze Hilfe findest du jederzeit in den Einstellungen.',
+    welcomeStart: 'Los geht\'s',
+    helpTitle: 'Hilfe',
+    helpMediaTitle: 'Medien abspielen',
+    helpMediaText: 'Die Startseite zeigt Audio und Video deines Geräts. Tippe einen Titel zum Abspielen. Audio lässt sich nach Künstlern, Alben, Genres und Titeln durchsuchen.',
+    helpQueueTitle: 'Wiedergabeliste',
+    helpQueueText: 'Mit "+" fügst du Titel hinzu, "Alle abspielen" und "Zufällig" starten eine Liste. Ein einzelner Titel läuft nur für sich.',
+    helpFoldersTitle: 'Medienordner',
+    helpFoldersText: 'Unter Einstellungen > Medienordner wählst du, welche Ordner angezeigt werden, zum Beispiel nur deine Musik.',
+    helpKaraokeTitle: 'Karaoke-Projekt erstellen',
+    helpKaraokeText: 'Tippe bei einem Titel auf "Karaoke-Projekt erstellen" oder importiere in der Karaoke-Bibliothek eine Datei. Wähle Sprache, Gesangstrennung und ob der Text per KI erzeugt wird.',
+    helpPlayerTitle: 'Karaoke-Player',
+    helpPlayerText: 'Im Mixer regelst du Instrumental und Stimmhilfe. Text-Versatz, Tempo und Vollbild findest du im Player. Das Video kannst du mit eingebranntem Text exportieren.',
+    helpGeminiTitle: 'KI-Text (Gemini)',
+    helpGeminiText: 'Trage in den Einstellungen deinen kostenlosen Gemini-Schlüssel von Google AI Studio ein, damit Texte mit Zeitstempeln erzeugt werden können.',
+    helpBackgroundTitle: 'Hintergrundwiedergabe',
+    helpBackgroundText: 'Die Wiedergabe läuft bei gesperrtem Bildschirm weiter. Pause und Weiter steuerst du in der Benachrichtigung. Mit Zurück endet die Wiedergabe.',
+    helpProTitle: 'Testversion und Vollversion',
+    helpProText: 'Medien, Wiedergabelisten und bestehende Karaoke-Projekte sind dauerhaft kostenlos. Nur neue Karaoke-Projekte sind auf 10 begrenzt. Die Vollversion schaltest du einmalig in den Einstellungen frei.',
     mediaFoldersNoInfo: 'Für die Dateien liegen keine Ordnerangaben vor. Vermutlich ist die App-Version noch ohne die aktuelle KaraokeExportModule.kt gebaut. Bitte die Datei aktualisieren und die APK neu bauen.',
     mediaSortDate: 'Neueste',
     mediaSortName: 'Name',
@@ -294,6 +386,52 @@ export const translations: Record<'de' | 'en', TranslationStrings> = {
     mediaFoldersEmpty: 'No media found. Please allow access to audio and video.',
     openSourceLicenses: 'Open-source licenses',
     close: 'Close',
+    proCardTitle: 'Full version',
+    proStatusPro: 'Full version active. Thank you!',
+    proStatusTrial: 'Trial: {n} of {max} imports left',
+    proUpgradeTitle: 'Unlock the full version',
+    proUpgradeIntro: 'You are using the trial. With the full version you can create as many karaoke projects as you like.',
+    proLimitReached: 'The 10 free karaoke imports are used up. Unlock the full version to create more projects.',
+    proPointUnlimited: 'Unlimited new karaoke projects',
+    proPointKeepFree: 'Media library, playlists and existing projects stay free',
+    proPointOnce: 'Pay once, no subscription',
+    proPriceLabel: 'Price',
+    proPriceFallback: 'One-time purchase. The price is shown in the Google Play dialog.',
+    proUnlockBtn: 'Unlock full version',
+    proRestoreBtn: 'Restore purchases',
+    proLater: 'Not now',
+    proThanks: 'Thank you! The full version is unlocked.',
+    proRestored: 'Your purchase was restored. The full version is active.',
+    proRestoreNone: 'No purchase was found. Please check the Google account you bought with.',
+    proStoreUnavailable: 'Google Play is not reachable right now. Please try again later. Purchases are not possible in test builds outside the store.',
+    proPurchaseFailed: 'The purchase could not be completed.',
+    welcomeTitle: 'Welcome to Karaoke Studio',
+    welcomeSub: 'Play your music and turn it into karaoke.',
+    welcomeP1Title: 'Your media',
+    welcomeP1Text: 'Play audio and video from your device, with playlists and folder selection. Always free.',
+    welcomeP2Title: 'Karaoke projects',
+    welcomeP2Text: 'Turn any song into a karaoke project: separate the vocals, generate lyrics with AI and sing along.',
+    welcomeP3Title: 'Try it for free',
+    welcomeP3Text: 'The first 10 karaoke projects are free. After that you unlock the full version once.',
+    welcomeHelpHint: 'You can find a short help page in the settings at any time.',
+    welcomeStart: 'Let\'s go',
+    helpTitle: 'Help',
+    helpMediaTitle: 'Playing media',
+    helpMediaText: 'The start page shows audio and video on your device. Tap a title to play it. Audio can be browsed by artists, albums, genres and tracks.',
+    helpQueueTitle: 'Playlist',
+    helpQueueText: 'Use "+" to add tracks; "Play all" and "Shuffle" start a list. A single track plays on its own.',
+    helpFoldersTitle: 'Media folders',
+    helpFoldersText: 'Under Settings > Media folders you choose which folders are shown, for example only your music.',
+    helpKaraokeTitle: 'Creating a karaoke project',
+    helpKaraokeText: 'Tap "Create karaoke project" on a track or import a file in the karaoke library. Choose the language, vocal separation and whether lyrics are generated by AI.',
+    helpPlayerTitle: 'Karaoke player',
+    helpPlayerText: 'Use the mixer to set instrumental and vocal assist. Lyrics offset, speed and fullscreen are in the player. You can export the video with burned-in lyrics.',
+    helpGeminiTitle: 'AI lyrics (Gemini)',
+    helpGeminiText: 'Enter your free Gemini key from Google AI Studio in the settings so that timed lyrics can be generated.',
+    helpBackgroundTitle: 'Background playback',
+    helpBackgroundText: 'Playback continues when the screen is locked. Control pause and play in the notification. Going back ends playback.',
+    helpProTitle: 'Trial and full version',
+    helpProText: 'Media, playlists and existing karaoke projects are free forever. Only new karaoke projects are limited to 10. You unlock the full version once in the settings.',
     mediaFoldersNoInfo: 'No folder information is available for the files. The app was probably built without the current KaraokeExportModule.kt. Please update the file and rebuild the APK.',
     mediaSortDate: 'Newest',
     mediaSortName: 'Name',
