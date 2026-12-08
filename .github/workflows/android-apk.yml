@@ -31,6 +31,10 @@ jobs:
           npm install --legacy-peer-deps
           npx expo install --fix -- --legacy-peer-deps
 
+      - name: Lizenzen aller verwendeten Pakete erfassen
+        continue-on-error: true
+        run: node scripts/generate-licenses.mjs
+
       - name: Download vocal separation model (ONNX) into app assets
         continue-on-error: true
         env:
@@ -69,6 +73,13 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
+
+      - name: Native Abhaengigkeiten auflisten (nur zur Kontrolle der Lizenzliste)
+        continue-on-error: true
+        working-directory: android
+        run: |
+          ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --no-daemon 2>/dev/null \
+            | grep -oE '[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[0-9][A-Za-z0-9_.+-]*' | sort -u
 
       - name: Sign Release APK with fixed project debug keystore
         run: |
