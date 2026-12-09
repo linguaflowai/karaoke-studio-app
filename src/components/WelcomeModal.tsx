@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '../theme/ThemeContext';
 import { useI18n } from '../i18n/I18nContext';
@@ -38,7 +38,8 @@ export const WelcomeModal: React.FC = () => {
   ];
 
   return (
-    <Modal visible={visible} animationType="fade" onRequestClose={close}>
+    <Modal visible={visible} animationType="fade" statusBarTranslucent onRequestClose={close}>
+      <SafeAreaProvider>
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
         <ScrollView contentContainerStyle={styles.content}>
           <Text style={styles.logo}>🎤</Text>
@@ -66,6 +67,7 @@ export const WelcomeModal: React.FC = () => {
           <StudioButton label={t.welcomeStart} onPress={close} />
         </View>
       </SafeAreaView>
+      </SafeAreaProvider>
     </Modal>
   );
 };

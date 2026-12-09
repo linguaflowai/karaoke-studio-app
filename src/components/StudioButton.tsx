@@ -103,5 +103,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '700',
     letterSpacing: 0.2,
+    textAlign: 'center',
+    flexShrink: 1,
   },
 });

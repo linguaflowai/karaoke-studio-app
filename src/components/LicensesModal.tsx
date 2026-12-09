@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
 import { useI18n } from '../i18n/I18nContext';
 import {
@@ -67,7 +67,8 @@ export const LicensesModal: React.FC<Props> = ({ visible, onClose }) => {
   const toggle = (id: string) => setOpen((prev) => ({ ...prev, [id]: !prev[id] }));
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" statusBarTranslucent onRequestClose={onClose}>
+      <SafeAreaProvider>
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={[styles.header, { borderBottomColor: colors.border }]}>
           <Text style={{ color: colors.textPrimary, fontSize: 20, fontWeight: '800', flex: 1 }}>
@@ -113,6 +114,7 @@ export const LicensesModal: React.FC<Props> = ({ visible, onClose }) => {
           }}
         />
       </SafeAreaView>
+      </SafeAreaProvider>
     </Modal>
   );
 };
