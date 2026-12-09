@@ -387,6 +387,9 @@ export const textForKind = (
   if (kind === 'apache') return apacheText(copyright);
   if (kind === 'mit') return mitText(copyright);
   if (kind === 'bsd3') return bsd3Text(copyright, copyright.replace(/^Copyright\s*(\(c\)\s*)?[\d\s,-]*/i, '') || 'the copyright holder');
+  if (/android software development kit/i.test(licenseName)) {
+    return `${licenseName}\n\n${copyright}\n\nProprietary Google library (not open source). Use is governed by the Android Software Development Kit License: https://developer.android.com/studio/terms`;
+  }
   return `${licenseName}\n\n${copyright}\n\n${url}`;
 };
 
