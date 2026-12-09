@@ -103,5 +103,5 @@ jobs:
         with:
           name: karaoke-studio-android-apk
           path: android/app/build/outputs/apk/release/karaoke-studio-signed.apk
-          retention-days: 14
+          retention-days: 7
           
