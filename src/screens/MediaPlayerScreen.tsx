@@ -351,14 +351,13 @@ export const MediaPlayerScreen: React.FC = () => {
       {!landscape ? (
         <View style={styles.controls}>
           {queueRow}
-          <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ gap: 10 }}>
             {isVideo ? (
               <StudioButton
                 variant="secondary"
                 icon="↻"
                 label={t.mediaLandscape}
                 onPress={() => setLandscape(true)}
-                style={{ flex: 1 }}
               />
             ) : null}
             <StudioButton
@@ -366,7 +365,6 @@ export const MediaPlayerScreen: React.FC = () => {
               label={t.mediaMakeKaraoke}
               loading={busy}
               onPress={makeKaraoke}
-              style={{ flex: 1 }}
             />
           </View>
         </View>
